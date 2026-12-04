@@ -1,40 +1,159 @@
+
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <meta name="description" content="Check your Fidget Orbs order status.">
   <meta name="theme-color" content="#10131a">
+
   <title>Track Your Order | Fidget Orbs</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- CSS in the same folder -->
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <div class="announcement">FIDGET ORBS — ORDER TRACKING</div>
-  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark"></span>FIDGET ORBS<span class="brand-dot">.</span></a><nav><a href="index.html#products">Collection</a><a href="order.html">Order</a></nav><a class="button button-small" href="index.html">Home</a></header>
+
+  <div class="announcement">
+    FIDGET ORBS — ORDER TRACKING
+  </div>
+
+  <header class="site-header">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      FIDGET ORBS<span class="brand-dot">.</span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <a href="index.html#products">Collection</a>
+      <a href="order.html">Order</a>
+    </nav>
+
+    <a class="button button-small" href="index.html">
+      Home
+    </a>
+
+  </header>
+
   <main class="tracking-wrap">
+
     <section class="tracking-card">
-      <p class="eyebrow">ORDER TRACKING</p><h1>Your order,<br><em>at a glance.</em></h1>
-      <p class="form-hint">Your personal order link includes an order ID. Keep it private.</p>
-      <div id="tracking-loading" class="form-status">Loading order details…</div>
-      <div id="tracking-error" class="form-status error" hidden></div>
-      <div id="tracking-details" hidden>
-        <div class="tracking-status"><span>ORDER STATUS</span><strong id="tracking-status">Pending verification</strong></div>
-        <dl class="details-list">
-          <div><dt>Order number</dt><dd id="tracking-id"></dd></div>
-          <div><dt>Product</dt><dd id="tracking-product"></dd></div>
-          <div><dt>Quantity</dt><dd id="tracking-quantity"></dd></div>
-          <div><dt>Total</dt><dd id="tracking-total"></dd></div>
-          <div><dt>Payment method</dt><dd id="tracking-payment"></dd></div>
-          <div><dt>Payment verification</dt><dd id="tracking-payment-status"></dd></div>
-          <div><dt>Placed</dt><dd id="tracking-date"></dd></div>
-        </dl>
+
+      <p class="eyebrow">ORDER TRACKING</p>
+
+      <h1>Your order,<br><em>at a glance.</em></h1>
+
+      <p class="form-hint">
+        Your personal order link includes an order ID.
+        Keep it private.
+      </p>
+
+      <!-- Loading -->
+      <div id="tracking-loading" class="form-status">
+        Loading order details…
       </div>
-      <a class="button" href="index.html">Back to Fidget Orbs</a>
+
+      <!-- Error -->
+      <div
+        id="tracking-error"
+        class="form-status error"
+        role="alert"
+        hidden>
+      </div>
+
+      <!-- Order information -->
+      <div id="tracking-details" hidden>
+
+        <div class="tracking-status">
+
+          <span>ORDER STATUS</span>
+
+          <strong id="tracking-status">
+            Pending verification
+          </strong>
+
+        </div>
+
+        <dl class="details-list">
+
+          <div>
+            <dt>Order number</dt>
+            <dd id="tracking-id"></dd>
+          </div>
+
+          <div>
+            <dt>Product</dt>
+            <dd id="tracking-product"></dd>
+          </div>
+
+          <div>
+            <dt>Quantity</dt>
+            <dd id="tracking-quantity"></dd>
+          </div>
+
+          <div>
+            <dt>Total</dt>
+            <dd id="tracking-total"></dd>
+          </div>
+
+          <div>
+            <dt>Payment method</dt>
+            <dd id="tracking-payment"></dd>
+          </div>
+
+          <div>
+            <dt>Payment verification</dt>
+            <dd id="tracking-payment-status"></dd>
+          </div>
+
+          <div>
+            <dt>Placed</dt>
+            <dd id="tracking-date"></dd>
+          </div>
+
+        </dl>
+
+      </div>
+
+      <a class="button" href="index.html">
+        Back to Fidget Orbs
+      </a>
+
     </section>
+
   </main>
-  <footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark"></span>FIDGET ORBS<span class="brand-dot">.</span></a><span>© <span class="year"></span> Fidget Orbs</span><a href="order.html">Place an order ↗</a></footer>
-  <script src="js/config.js"></script><script src="js/status.js"></script>
+
+  <footer class="site-footer">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      FIDGET ORBS<span class="brand-dot">.</span>
+    </a>
+
+    <span>
+      © <span class="year"></span> Fidget Orbs
+    </span>
+
+    <a href="order.html">
+      Place an order ↗
+    </a>
+
+  </footer>
+
+  <!-- JavaScript in the same folder -->
+  <script src="config.js"></script>
+  <script src="status.js"></script>
+
 </body>
 </html>

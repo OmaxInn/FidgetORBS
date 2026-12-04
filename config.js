@@ -1,9 +1,12 @@
-// Public website configuration. The Apps Script URL is public; never put passwords or secret keys here.
+
 window.FIDGET_CONFIG = {
-  // Paste the deployed Google Apps Script Web App URL here (ends in /exec).
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbyLKd7qBU-AsG8QpRhBjc3OEYl6dO5mm-EdqWAZfKbfKBYHk8Lf7DAJAn36Wh_W4ekFUQ/exec",
+
   currency: "ETB",
-  telebirrDisplay: "Add your Telebirr name and phone number",
-  cbeDisplay: "Add your CBE account name and account number",
-  maxUploadBytes: 3 * 1024 * 1024
+
+  maxUploadBytes: 3145728,
+
+  telebirrDisplay: "Add your Telebirr details",
+
+  cbeDisplay: "Add your CBE details"
 };

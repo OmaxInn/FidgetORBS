@@ -30,21 +30,48 @@ function doGet(e) {
   return ContentService.createTextOutput("Fidget Orbs order service is running.");
 }
 
+
 function doPost(e) {
   let result;
+
   try {
     const p = (e && e.parameter) || {};
-    if (p.action !== "createOrder") throw new Error("Invalid request.");
+
+    if (p.action !== "createOrder") {
+      throw new Error("Invalid request.");
+    }
+
     result = createOrder_(p);
+
   } catch (err) {
-    result = { ok: false, error: err.message || "Could not save order." };
+    result = {
+      ok: false,
+      error: err.message || "Could not save order."
+    };
   }
-  return HtmlService.createHtmlOutput(
-    "<!doctype html><html><body><script>" +
-    "parent.postMessage({type:'fidget-orbs-response',data:" +
-    JSON.stringify(result).replace(/</g, "\\u003c") +
-    "},'*');</script></body></html>"
-  );
+
+  const message = JSON.stringify({
+    type: "fidget-orbs-response",
+    data: result
+  }).replace(/</g, "\\u003c");
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+      </head>
+      <body>
+        <script>
+          window.parent.postMessage(${message}, "*");
+        </script>
+      </body>
+    </html>
+  `;
+
+  return HtmlService
+    .createHtmlOutput(html)
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function createOrder_(p) {

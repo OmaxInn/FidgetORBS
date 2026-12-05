@@ -13,7 +13,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- CSS is in the same folder as index.html -->
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -68,22 +67,38 @@
         </div>
       </div>
 
+      <!-- ROTATING PRODUCT SHOWCASE -->
       <div class="hero-art">
+
         <div class="hero-orbit orbit-one"></div>
         <div class="hero-orbit orbit-two"></div>
 
         <div class="hero-product">
+
           <img
-  src="Assets/AllSix.webp"
-  alt="Fidget Orbs collection"
-  width="600"
-  height="600"
-  fetchpriority="high"
->
+            id="hero-image-a"
+            class="hero-slide active"
+            src="Assets/BalckWhite.webp"
+            alt="Black and White Fidget Orb"
+            fetchpriority="high"
+          >
+
+          <img
+            id="hero-image-b"
+            class="hero-slide"
+            src="Assets/FullBlack.webp"
+            alt=""
+            aria-hidden="true"
+          >
+
         </div>
 
         <span class="hero-tag tag-top">DESIGNED TO SPIN</span>
-        <span class="hero-tag tag-bottom">FIDGET ORBS / 001</span>
+
+        <span class="hero-tag tag-bottom" id="hero-product-index">
+          FIDGET ORBS / 001
+        </span>
+
       </div>
 
     </section>
@@ -152,8 +167,8 @@
         </article>
 
         <article class="product-card">
-          <img src="Assets/Gemini_Generated_Image_lskhp3lskhp3lskh.webp" alt="Special Fidget Orb design" loading="lazy">
-          <h3>Special Edition</h3>
+          <img src="Assets/Gemini_Generated_Image_lskhp3lskhp3lskh.webp" alt="Gemini Fidget Orb" loading="lazy">
+          <h3>Gemini</h3>
           <p>A unique Fidget Orbs design.</p>
           <a href="order.html">Order now ↗</a>
         </article>
@@ -204,8 +219,8 @@
 
       <p class="cta-contact">
         Questions? Contact
-        <a href="https://t.me/OmaxInnovations" target="_blank" rel="noopener">
-          @OmaxInnovations on Telegram
+        <a href="https://t.me/OmaxINN" target="_blank" rel="noopener">
+          @OmaxInn on Telegram
         </a>.
       </p>
 
@@ -228,9 +243,9 @@
 
   </footer>
 
-  <!-- JavaScript is in the same folder as index.html -->
   <script src="products.js"></script>
   <script src="main.js"></script>
 
 </body>
 </html>
+

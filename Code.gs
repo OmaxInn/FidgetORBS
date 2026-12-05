@@ -12,14 +12,34 @@ const DRIVE_FOLDER_ID = "PASTE_GOOGLE_DRIVE_FOLDER_ID_HERE";
 const SHEET_NAME = "Orders";
 
 // Keep this product list in sync with js/products.js. Prices are ETB.
+
 const PRODUCTS = {
-  "orb-blue":  { name: "Orb Spinner — Glossy Blue", price: 0 },
-  "gear-blue": { name: "Gear Spinner — Glossy Blue", price: 0 },
-  "orb-red":   { name: "Orb Spinner — Glossy Red", price: 0 },
-  "gear-red":  { name: "Gear Spinner — Glossy Red", price: 0 },
-  "orb-black": { name: "Orb Spinner — Glossy Black", price: 0 },
-  "gear-black":{ name: "Gear Spinner — Glossy Black", price: 0 }
+  "black-white": {
+    name: "Black & White",
+    price: 500
+  },
+  "full-black": {
+    name: "Full Black",
+    price: 500
+  },
+  "full-green": {
+    name: "Full Green",
+    price: 500
+  },
+  "gemini": {
+    name: "Gemini",
+    price: 500
+  },
+  "green-black": {
+    name: "Green & Black",
+    price: 500
+  },
+  "white-black": {
+    name: "White & Black",
+    price: 500
+  }
 };
+
 
 function doGet(e) {
   const action = e && e.parameter && e.parameter.action;

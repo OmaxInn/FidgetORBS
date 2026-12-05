@@ -1,10 +1,49 @@
-// Edit this list to add products, colors, images and prices.
-// Use numeric prices in Ethiopian birr (ETB). Do not leave prices at 0 when accepting orders.
+window.FIDGET_DEMO = {
+  name: "All Six Designs",
+  image: "Assets/AllSix.webp"
+};
+
 window.PRODUCTS = [
-  { id: "orb-blue", name: "Orb Spinner", color: "Glossy Blue", price: 0, image: "assets/products/orb-blue.webp" },
-  { id: "gear-blue", name: "Gear Spinner", color: "Glossy Blue", price: 0, image: "assets/products/gear-blue.webp" },
-  { id: "orb-red", name: "Orb Spinner", color: "Glossy Red", price: 0, image: "assets/products/orb-red.webp" },
-  { id: "gear-red", name: "Gear Spinner", color: "Glossy Red", price: 0, image: "assets/products/gear-red.webp" },
-  { id: "orb-black", name: "Orb Spinner", color: "Glossy Black", price: 0, image: "assets/products/orb-black.webp" },
-  { id: "gear-black", name: "Gear Spinner", color: "Glossy Black", price: 0, image: "assets/products/gear-black.webp" }
+  {
+    id: "black-white",
+    name: "Black & White",
+    color: "Black / White",
+    price: 500,
+    image: "Assets/BalckWhite.webp"
+  },
+  {
+    id: "full-black",
+    name: "Full Black",
+    color: "Black",
+    price: 500,
+    image: "Assets/FullBlack.webp"
+  },
+  {
+    id: "full-green",
+    name: "Full Green",
+    color: "Green",
+    price: 500,
+    image: "Assets/FullGreen.webp"
+  },
+  {
+    id: "gemini",
+    name: "Gemini",
+    color: "Special Edition",
+    price: 500,
+    image: "Assets/Gemini_Generated_Image_lskhp3lskhp3lskh.webp"
+  },
+  {
+    id: "green-black",
+    name: "Green & Black",
+    color: "Green / Black",
+    price: 500,
+    image: "Assets/GreenBlack.webp"
+  },
+  {
+    id: "white-black",
+    name: "White & Black",
+    color: "White / Black",
+    price: 500,
+    image: "Assets/WhiteBlack.webp"
+  }
 ];

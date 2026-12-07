@@ -1,6 +1,7 @@
 
 window.FIDGET_ORDER_CONFIG = {
-  formResponseUrl: "https://docs.google.com/forms/d/e/1FAIpQLSctB9C83TjdZaQox6P_5fbFkbdJQqhuAahn9kQhEktdBH3mLg/formResponse",
+  formResponseUrl:
+    "https://docs.google.com/forms/d/e/1FAIpQLSctB9C83TjdZaQox6P_5fbFkbdJQqhuAahn9kQhEktdBH3mLg/formResponse",
 
   entries: {
     name: "entry.6404235",

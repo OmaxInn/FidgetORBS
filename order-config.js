@@ -1,12 +1,13 @@
-// Google Forms prefilled field IDs for the Fidget Orbs order form.
-// Replace every placeholder with the form's /formResponse URL and entry IDs.
+
 window.FIDGET_ORDER_CONFIG = {
-  formResponseUrl: "",
+  formResponseUrl: "https://docs.google.com/forms/d/e/1FAIpQLSctB9C83TjdZaQox6P_5fbFkbdJQqhuAahn9kQhEktdBH3mLg/formResponse",
+
   entries: {
-    name: "",
-    phone: "",
-    product: "",
-    quantity: "",
-    requests: ""
+    name: "entry.6404235",
+    phone: "entry.280761080",
+    product: "entry.238176769",
+    quantity: "entry.911878539",
+    location: "entry.1778509913",
+    paymentMethod: "entry.520642144"
   }
 };

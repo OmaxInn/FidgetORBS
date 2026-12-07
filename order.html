@@ -331,12 +331,19 @@
   </main>
 
   <!-- Hidden Google Forms Submission Frame -->
-  <iframe
-    name="submit-frame"
-    id="submit-frame"
-    title="Background order submission"
-    hidden
-  ></iframe>
+ <iframe
+  name="submit-frame"
+  id="submit-frame"
+  title="Background order submission"
+  style="
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+  "
+></iframe>
 
   <!-- Footer -->
   <footer class="site-footer">

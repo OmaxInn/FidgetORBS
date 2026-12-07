@@ -1,62 +1,30 @@
 # Fidget Orbs website
 
-Static GitHub Pages storefront with a Google Apps Script + Google Sheets + Google Drive order backend.
+Static GitHub Pages storefront. Product names, prices, colors, and photos are in `products.js`; product photos live in `Assets/`.
 
-## 1. Add product images
+## Orders
 
-Put your real product images in `assets/products/` and use these filenames, or change the paths in `js/products.js`:
-- `orb-blue.webp`
-- `gear-blue.webp`
-- `orb-red.webp`
-- `gear-red.webp`
-- `orb-black.webp`
-- `gear-black.webp`
+The order page submits each order to a Google Form. The form response sheet is the order list. Until `order-config.js` contains the form response URL and all five question entry IDs, the page will not accept orders or show a sent confirmation.
 
-## 2. Set product prices
+1. Sign in to the Google account that will manage Fidget Orbs orders.
+2. Create a Google Form named **Fidget Orbs orders** with questions in this order: **Name**, **Phone**, **Spinner**, **Quantity**, **Requests**. Set Quantity to a number question. Requests can be optional.
+3. In Responses, create a spreadsheet.
+4. Add a tab named **Totals** and put this formula in cell A1:
 
-Edit `js/products.js` and `google-apps-script/Code.gs`. Prices must match in both places. Use ETB numbers, for example `250`. Do not accept orders while prices are zero.
+   ```
+   =QUERY(FormResponses1!A:F, "select D, sum(E) where D is not null group by D label D 'Spinner', sum(E) 'Total ordered'", 1)
+   ```
 
-## 3. Set payment details
+5. In the form, use **Get pre-filled link** and enter sample answers. Use the generated URL to find the `entry.123456` ID for each question. Copy the form's response URL ending in `/formResponse`.
+6. Paste the response URL and the five `entry.` IDs into `order-config.js` (`name`, `phone`, `product`, `quantity`, and `requests`). Keep the exact form question order above so the Totals formula uses the right columns.
+7. Publish the site with GitHub Pages.
 
-Edit `js/config.js`:
-- `telebirrDisplay`
-- `cbeDisplay`
+The browser submits to Google Forms in a hidden frame. Google does not expose its response contents to this site, so the confirmation indicates that the response page loaded; check the response spreadsheet to confirm the row arrived. Do not collect payment card details or passwords in the form.
 
-These are display instructions only. Confirm payment manually before changing an order's payment status in the Google Sheet.
+## Products and prices
 
-## 4. Set up Google Sheets and Drive
+Edit `products.js` to change the catalog. Prices are displayed in ETB. Update the product list and the order form together if you change product IDs.
 
-1. Create a Google Sheet.
-2. Copy the spreadsheet ID from its URL and paste it into `SHEET_ID` in `Code.gs`.
-3. Create a Google Drive folder for payment screenshots.
-4. Copy the folder ID and paste it into `DRIVE_FOLDER_ID`.
-5. In Apps Script, run `setupOrdersSheet()` once and authorize it.
-6. Ensure the Drive folder is accessible only to the account that manages orders. Uploaded screenshots are stored privately.
+## Legacy files
 
-## 5. Deploy Apps Script
-
-1. In Apps Script choose **Deploy → New deployment**.
-2. Select **Web app**.
-3. Execute as **Me**.
-4. Set access to **Anyone** (the public storefront must submit orders).
-5. Deploy and copy the URL ending in `/exec`.
-6. Paste that URL into `apiUrl` in `js/config.js`.
-7. If you change the Apps Script code later, create a new version of the deployment.
-
-## 6. Publish on GitHub Pages
-
-1. Create a repository named `fidget-orbs`.
-2. Upload the contents of this folder (not the containing folder itself).
-3. Go to Settings → Pages.
-4. Choose Deploy from a branch, `main`, `/ (root)`.
-
-## Important limitations and security notes
-
-- This starter stores orders and private payment screenshots. Do not share the Drive folder publicly.
-- The public order status endpoint exposes only basic order information for anyone who has the unique order ID. Treat the order URL as private.
-- Add spam protection / rate limiting before advertising the site widely. Apps Script quotas apply.
-- Verify every payment in Telebirr/CBE independently. A screenshot is not proof of settled funds.
-- The frontend and backend product IDs/prices must match. The backend is authoritative for price.
-- Test with a low-value test order before launch.
-- The current starter supports one product per order. A cart with multiple products can be added later.
-- Never commit passwords, bank PINs, private API keys, or customer data to GitHub.
+`Code.gs`, `config.js`, `status.js`, and `order-status.html` belong to the previous Apps Script order tracker. The current order page does not use them.

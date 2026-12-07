@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Order your Fidget Orbs spinner. Choose a design, color, and payment method.">
+  <meta name="description" content="Order a Fidget Orbs spinner. Choose a design and quantity, then send your order.">
   <meta name="theme-color" content="#10131a">
 
   <title>Place an Order | Fidget Orbs</title>
@@ -47,14 +47,13 @@
       <h1>Make it<br><em>your spin.</em></h1>
 
       <p>
-        Choose your spinner, enter your details, then follow
-        the payment instructions. Your order is confirmed
-        after we review the payment.
+        Choose your spinner and send us your order. We’ll
+        contact you to confirm availability and payment.
       </p>
 
       <div class="secure-note">
         <span>✦</span>
-        Your order and payment details are submitted securely.
+        Your order is sent to our Google Form.
       </div>
     </section>
 
@@ -126,7 +125,7 @@
           </label>
 
           <label>
-            Delivery / pickup notes
+            Requests (optional)
             <input
               name="notes"
               maxlength="500"
@@ -140,60 +139,7 @@
           <strong id="total">Set product prices</strong>
         </div>
 
-        <h2>03. Payment</h2>
-
-        <p class="form-hint">
-          Choose the payment method you will use.
-        </p>
-
-        <div class="payment-options">
-
-          <label class="payment-option">
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="Telebirr"
-              required>
-
-            <span>
-              <strong>Telebirr</strong>
-              <small id="telebirr-detail">
-                Add your Telebirr details
-              </small>
-            </span>
-          </label>
-
-          <label class="payment-option">
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="CBE">
-
-            <span>
-              <strong>Commercial Bank of Ethiopia (CBE)</strong>
-              <small id="cbe-detail">
-                Add your CBE details
-              </small>
-            </span>
-          </label>
-
-        </div>
-
-        <label>
-          Payment screenshot
-
-          <input
-            id="payment-proof"
-            name="paymentProof"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            required>
-
-          <small class="field-help">
-            Upload a clear screenshot of your successful
-            transaction. Maximum 3 MB.
-          </small>
-        </label>
+        <h2>03. Requests</h2>
 
         <label class="check-label">
           <input type="checkbox" required>
@@ -226,28 +172,7 @@
 
         <h2>Thank you!</h2>
 
-        <p>
-          Your order has been received and is awaiting
-          payment verification.
-        </p>
-
-        <div class="order-reference">
-          <span>YOUR ORDER NUMBER</span>
-          <strong id="success-order-id"></strong>
-        </div>
-
-        <a
-          class="button"
-          id="tracking-link"
-          href="order-status.html">
-
-          View your order <span>↗</span>
-
-        </a>
-
-        <p class="form-hint">
-          Save your order link so you can check its status later.
-        </p>
+        <p>Your order was submitted. We’ll contact you to confirm the details.</p>
 
       </section>
 
@@ -279,7 +204,7 @@
 
   <!-- All files are in the same folder -->
   <script src="products.js"></script>
-  <script src="config.js"></script>
+  <script src="order-config.js"></script>
   <script src="order.js"></script>
 
 </body>

@@ -1,10 +1,16 @@
 
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Order a Fidget Orbs spinner. Choose a design and quantity, then send your order.">
+
+  <meta
+    name="description"
+    content="Order your Fidget Orbs spinner. Choose your design, quantity and payment method."
+  >
+
   <meta name="theme-color" content="#10131a">
 
   <title>Place an Order | Fidget Orbs</title>
@@ -12,18 +18,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
 
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+  <!-- Announcement -->
   <div class="announcement">
     FIDGET ORBS — YOUR NEXT FAVORITE SPIN
   </div>
 
+  <!-- Header -->
   <header class="site-header">
+
     <a class="brand" href="index.html">
       <span class="brand-mark"></span>
       FIDGET ORBS<span class="brand-dot">.</span>
@@ -37,83 +49,125 @@
     <a class="button button-small" href="index.html">
       Back to home
     </a>
+
   </header>
 
+  <!-- Main -->
   <main class="order-layout">
 
+    <!-- Introduction -->
     <section class="order-intro">
+
       <p class="eyebrow">YOUR ORDER / CHECKOUT</p>
 
-      <h1>Make it<br><em>your spin.</em></h1>
+      <h1>
+        Make it<br>
+        <em>your spin.</em>
+      </h1>
 
       <p>
-        Choose your spinner and send us your order. We’ll
-        contact you to confirm availability and payment.
+        Choose your favorite spinner, enter your details
+        and submit your order. We'll contact you to confirm
+        availability and payment.
       </p>
 
       <div class="secure-note">
         <span>✦</span>
-        Your order is sent to our Google Form.
+        Your order is submitted directly to our order system.
       </div>
+
     </section>
 
+    <!-- Order Form -->
     <section class="form-card">
 
       <form id="order-form">
 
+        <!-- Customer Details -->
         <h2>01. Your details</h2>
 
         <div class="form-grid">
 
           <label>
             Full name
+
             <input
+              type="text"
               name="customerName"
               autocomplete="name"
               required
               maxlength="100"
-              placeholder="Your name">
+              placeholder="Your name"
+            >
           </label>
 
           <label>
             Phone number
+
             <input
-              name="phone"
               type="tel"
+              name="phone"
               autocomplete="tel"
               required
               maxlength="30"
-              placeholder="+251...">
+              placeholder="+251..."
+            >
           </label>
 
         </div>
 
+        <!-- Product Selection -->
         <h2>02. Choose your spinner</h2>
 
         <label>
           Product
-          <select id="product" name="productId" required>
+
+          <select
+            id="product"
+            name="productId"
+            required
+          >
+            <option value="">Loading products...</option>
           </select>
         </label>
 
-        <div class="selected-product" id="selected-product">
+        <!-- Selected Product Preview -->
+        <div
+          class="selected-product"
+          id="selected-product"
+        >
 
-          <div class="selected-image" id="selected-image">
+          <div
+            class="selected-image"
+            id="selected-image"
+          >
             FO
           </div>
 
           <div>
-            <strong id="selected-name">Choose a product</strong>
-            <span id="selected-color">Select a design and color</span>
-            <b id="selected-price">Price to be configured</b>
+
+            <strong id="selected-name">
+              Choose a product
+            </strong>
+
+            <span id="selected-color">
+              Select a design and color
+            </span>
+
+            <b id="selected-price">
+              Price not available
+            </b>
+
           </div>
 
         </div>
 
+        <!-- Quantity and Delivery -->
         <div class="form-grid">
 
           <label>
             Quantity
+
             <input
               id="quantity"
               name="quantity"
@@ -121,58 +175,159 @@
               min="1"
               max="20"
               value="1"
-              required>
+              required
+            >
           </label>
 
           <label>
-            Requests (optional)
-            <input
-              name="notes"
-              maxlength="500"
-              placeholder="Optional">
+            Delivery option
+
+            <select
+              id="delivery-option"
+              name="deliveryOption"
+              required
+            >
+              <option value="">Choose an option</option>
+              <option value="Delivery">Delivery</option>
+              <option value="Pickup">Pickup</option>
+            </select>
           </label>
 
         </div>
 
-        <div class="total-row">
-          <span>Order total</span>
-          <strong id="total">Set product prices</strong>
-        </div>
+        <!-- Additional Requests -->
+        <label>
+          Additional requests
+          <span class="field-help">(Optional)</span>
 
-        <h2>03. Requests</h2>
-
-        <label class="check-label">
-          <input type="checkbox" required>
-          I confirm that the information above is correct.
+          <textarea
+            name="notes"
+            rows="3"
+            maxlength="500"
+            placeholder="Any special requests or delivery instructions?"
+          ></textarea>
         </label>
 
+        <!-- Total -->
+        <div class="total-row">
+
+          <span>Order total</span>
+
+          <strong id="total">
+            Select a product
+          </strong>
+
+        </div>
+
+        <!-- Payment -->
+        <h2>03. Payment method</h2>
+
+        <p class="form-hint">
+          Select your preferred payment method.
+        </p>
+
+        <div class="payment-options">
+
+          <label class="payment-option">
+
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="Telebirr"
+              required
+            >
+
+            <span>
+              <strong>Telebirr</strong>
+
+              <small id="telebirr-detail">
+                Contact us for payment details
+              </small>
+            </span>
+
+          </label>
+
+          <label class="payment-option">
+
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="CBE"
+            >
+
+            <span>
+              <strong>Commercial Bank of Ethiopia</strong>
+
+              <small id="cbe-detail">
+                Contact us for payment details
+              </small>
+            </span>
+
+          </label>
+
+        </div>
+
+        <!-- Confirmation -->
+        <label class="check-label">
+
+          <input
+            type="checkbox"
+            name="confirmation"
+            required
+          >
+
+          I confirm that the information above is correct.
+
+        </label>
+
+        <!-- Submit -->
         <button
           class="button submit-button"
           id="submit-button"
-          type="submit">
-
+          type="submit"
+        >
           Submit order <span>↗</span>
-
         </button>
 
+        <!-- Submission Status -->
         <p
           class="form-status"
           id="form-status"
           role="status"
-          aria-live="polite">
-        </p>
+          aria-live="polite"
+        ></p>
 
       </form>
 
-      <section class="success-panel" id="success-panel" hidden>
+      <!-- Success Message -->
+      <section
+        class="success-panel"
+        id="success-panel"
+        hidden
+      >
 
-        <div class="success-icon">✓</div>
+        <div class="success-icon">
+          ✓
+        </div>
 
-        <p class="eyebrow">ORDER SUBMITTED</p>
+        <p class="eyebrow">
+          ORDER SUBMITTED
+        </p>
 
         <h2>Thank you!</h2>
 
-        <p>Your order was submitted. We’ll contact you to confirm the details.</p>
+        <p>
+          Your order has been submitted successfully.
+          We will contact you to confirm your order
+          and provide payment instructions.
+        </p>
+
+        <a
+          class="button"
+          href="index.html"
+        >
+          Back to home <span>↗</span>
+        </a>
 
       </section>
 
@@ -180,13 +335,15 @@
 
   </main>
 
+  <!-- Hidden Google Forms Submission Frame -->
   <iframe
     name="submit-frame"
     id="submit-frame"
-    title="Order submission"
-    hidden>
-  </iframe>
+    title="Background order submission"
+    hidden
+  ></iframe>
 
+  <!-- Footer -->
   <footer class="site-footer">
 
     <a class="brand" href="index.html">
@@ -198,11 +355,13 @@
       © <span class="year"></span> Fidget Orbs
     </span>
 
-    <a href="index.html">Home ↗</a>
+    <a href="index.html">
+      Home ↗
+    </a>
 
   </footer>
 
-  <!-- All files are in the same folder -->
+  <!-- JavaScript -->
   <script src="products.js"></script>
   <script src="order-config.js"></script>
   <script src="order.js"></script>

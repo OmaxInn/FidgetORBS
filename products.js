@@ -5,44 +5,51 @@ window.FIDGET_DEMO = {
 
 window.PRODUCTS = [
   {
-    id: "black-white",
+    id: "Black & White",
     name: "Black & White",
-    color: "Black / White",
+    color: "Black & White",
     price: 500,
     image: "Assets/BalckWhite.webp"
   },
   {
-    id: "full-black",
-    name: "Full Black",
+    id: "Black",
+    name: "Black",
     color: "Black",
     price: 500,
     image: "Assets/FullBlack.webp"
   },
   {
-    id: "full-green",
-    name: "Full Green",
+    id: "Green",
+    name: "Green",
     color: "Green",
     price: 500,
     image: "Assets/FullGreen.webp"
   },
   {
-    id: "gemini",
-    name: "Gemini",
+    id: "Transparent",
+    name: "Transparent",
     color: "Special Edition",
-    price: 500,
+    price: 1000,
     image: "Assets/Gemini_Generated_Image_lskhp3lskhp3lskh.webp"
   },
   {
-    id: "green-black",
+    id: "Green & Black",
     name: "Green & Black",
-    color: "Green / Black",
+    color: "Green & Black",
+    price: 500,
+    image: "Assets/GreenBlack.webp"
+  },
+   {
+    id: "Black & Green ",
+    name: "Black & Green",
+    color: "Black & Green",
     price: 500,
     image: "Assets/GreenBlack.webp"
   },
   {
-    id: "white-black",
+    id: "White & Black",
     name: "White & Black",
-    color: "White / Black",
+    color: "White & Black",
     price: 500,
     image: "Assets/WhiteBlack.webp"
   }

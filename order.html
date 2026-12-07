@@ -207,53 +207,61 @@
 
         </div>
 
-        <!-- Payment -->
-        <h2>03. Payment method</h2>
+      
+<h2>03. Payment method</h2>
 
-        <p class="form-hint">
-          Select your preferred payment method.
-        </p>
+<p class="form-hint">
+  Choose how you would like to pay.
+</p>
 
-        <div class="payment-options">
+<div class="payment-options">
 
-          <label class="payment-option">
+  <label class="payment-option">
+    <input
+      type="radio"
+      name="paymentMethod"
+      value="Cash in person"
+      required
+    >
 
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="Telebirr"
-              required
-            >
+    <span>
+      <strong>Cash in person</strong>
+      <small>Pay when collecting your order.</small>
+    </span>
+  </label>
 
-            <span>
-              <strong>Telebirr</strong>
+  <label class="payment-option">
+    <input
+      type="radio"
+      name="paymentMethod"
+      value="Telebirr"
+    >
 
-              <small id="telebirr-detail">
-                Contact us for payment details
-              </small>
-            </span>
+    <span>
+      <strong>Telebirr</strong>
+      <small>Number: 251943890927</small>
+      <small>Name: Oumer </small>
+    </span>
+  </label>
 
-          </label>
+  <label class="payment-option">
+    <input
+      type="radio"
+      name="paymentMethod"
+      value="CBE"
+    >
 
-          <label class="payment-option">
+    <span>
+      <strong>Commercial Bank of Ethiopia</strong>
+      <small>Name: Oumer </small>
+      <small>Account Number: 1000780516805 </small>
+    </span>
+  </label>
 
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="CBE"
-            >
+</div>
 
-            <span>
-              <strong>Commercial Bank of Ethiopia</strong>
 
-              <small id="cbe-detail">
-                Contact us for payment details
-              </small>
-            </span>
-
-          </label>
-
-        </div>
+    
 
         <!-- Confirmation -->
         <label class="check-label">

@@ -1,12 +1,13 @@
 
-window.FIDGET_CONFIG = {
-  apiUrl: "https://script.google.com/macros/s/AKfycbyLKd7qBU-AsG8QpRhBjc3OEYl6dO5mm-EdqWAZfKbfKBYHk8Lf7DAJAn36Wh_W4ekFUQ/exec",
+window.FIDGET_ORDER_CONFIG = {
+  formResponseUrl: "https://docs.google.com/forms/d/e/1FAIpQLSctB9C83TjdZaQox6P_5fbFkbdJQqhuAahn9kQhEktdBH3mLg/formResponse",
 
-  currency: "ETB",
-
-  maxUploadBytes: 3145728,
-
-  telebirrDisplay: "Add your Telebirr details",
-
-  cbeDisplay: "Add your CBE details"
+  entries: {
+    name: "entry.6404235",
+    phone: "entry.280761080",
+    product: "entry.238176769",
+    quantity: "entry.911878539",
+    paymentMethod: "entry.520642144",
+    deliveryOption: "entry.1778509913"
+  }
 };

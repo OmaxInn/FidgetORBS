@@ -167,13 +167,15 @@
     }
 
     const values = {
-      name: form.elements.customerName.value.trim(),
-      phone: form.elements.phone.value.trim(),
-      product: `${p.name} — ${p.color}`,
-      quantity: String(quantity),
-      paymentMethod: paymentMethod.value,
-      deliveryOption: deliveryOption.value
-    };
+  name: form.elements.customerName.value.trim(),
+  phone: form.elements.phone.value.trim(),
+  product: `${p.name} — ${p.color}`,
+  quantity: String(quantity),
+  location: document.getElementById("order-location").value,
+  paymentMethod: form.querySelector(
+    'input[name="paymentMethod"]:checked'
+  ).value
+};
 
     pending = true;
     submitButton.disabled = true;

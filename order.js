@@ -1,248 +1,145 @@
 
-(function () {
-  const config = window.FIDGET_ORDER_CONFIG || {};
-  const entries = config.entries || {};
-  const products = window.PRODUCTS || [];
-
+document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("order-form");
-  if (!form) return;
-
   const productSelect = document.getElementById("product");
   const quantityInput = document.getElementById("quantity");
-  const status = document.getElementById("form-status");
+  const totalElement = document.getElementById("order-total");
+  const statusElement = document.getElementById("form-status");
   const submitButton = document.getElementById("submit-button");
 
-  let pending = false;
+  const config = window.FIDGET_ORDER_CONFIG;
+  const products = window.PRODUCTS || [];
 
-  const money = n => new Intl.NumberFormat("en-ET", {
-    style: "currency",
-    currency: "ETB",
-    maximumFractionDigits: 0
-  }).format(n);
-
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
-
-  // Load products
-  productSelect.innerHTML =
-    '<option value="">Choose a spinner</option>' +
-    products.map(p =>
-      `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.color)}</option>`
-    ).join("");
-
-  function selected() {
-    return products.find(p => p.id === productSelect.value);
+  if (!form || !config || !products.length) {
+    console.error("Order form configuration or products are missing.");
+    return;
   }
 
-  // Update product summary and total
-  function updateSummary() {
-    const p = selected();
-
-    const qty = Math.min(
-      20,
-      Math.max(1, Number(quantityInput.value) || 1)
+  function getSelectedProduct() {
+    return products.find(
+      product => product.id === productSelect.value
     );
+  }
 
-    document.getElementById("selected-name").textContent =
-      p ? p.name : "Choose a product";
+  function updateTotal() {
+    const product = getSelectedProduct();
+    const quantity = Math.max(1, Number(quantityInput.value) || 1);
 
-    document.getElementById("selected-color").textContent =
-      p ? p.color : "Select a design and color";
+    if (!product) {
+      if (totalElement) totalElement.textContent = "0 ETB";
+      return;
+    }
 
-    document.getElementById("selected-price").textContent =
-      p && Number(p.price) > 0
-        ? money(p.price) + " each"
-        : "Price not configured";
+    const total = product.price * quantity;
 
-    document.getElementById("total").textContent =
-      p && Number(p.price) > 0
-        ? money(p.price * qty)
-        : "Set product prices";
-
-    const box = document.getElementById("selected-image");
-    box.replaceChildren();
-
-    if (p && p.image) {
-      const img = document.createElement("img");
-      img.src = p.image;
-      img.alt = p.name;
-
-      img.onerror = () => {
-        box.textContent = "FO";
-      };
-
-      box.appendChild(img);
-    } else {
-      box.textContent = "FO";
+    if (totalElement) {
+      totalElement.textContent = total.toLocaleString() + " ETB";
     }
   }
 
-  productSelect.addEventListener("change", updateSummary);
-  quantityInput.addEventListener("input", updateSummary);
+  productSelect.addEventListener("change", updateTotal);
+  quantityInput.addEventListener("input", updateTotal);
 
-  // Allow product selection from URL
-  const params = new URLSearchParams(location.search);
-
-  if (params.has("item") &&
-      products.some(p => p.id === params.get("item"))) {
-    productSelect.value = params.get("item");
-  }
-
-  updateSummary();
-
-  document.querySelectorAll(".year").forEach(el => {
-    el.textContent = new Date().getFullYear();
-  });
-
-  function showError(message) {
-    status.className = "form-status error";
-    status.textContent = message;
-  }
-
-  function configured() {
-    return (
-      /^https:\/\/docs\.google\.com\/forms\/d\/e\/[^/]+\/formResponse$/
-        .test(config.formResponseUrl || "") &&
-      [
-  "name",
-  "phone",
-  "product",
-  "quantity",
-  "location",
-  "paymentMethod"
-].every(key =>
-        /^entry\.\d+$/.test(entries[key] || "")
-      )
-    );
-  }
-
-  form.addEventListener("submit", function (event) {
+  form.addEventListener("submit", event => {
     event.preventDefault();
 
-    if (pending) return;
-
-    status.className = "form-status";
-
-    if (!form.reportValidity()) return;
-
-    if (!configured()) {
-      return showError(
-        "Online ordering is not configured. Please contact us."
-      );
-    }
-
-    const p = selected();
-
-    if (!p) {
-      return showError("Please choose a spinner.");
-    }
-
+    const product = getSelectedProduct();
     const quantity = Number(quantityInput.value);
 
-    if (!Number.isInteger(quantity) ||
-        quantity < 1 ||
-        quantity > 20) {
-      return showError("Quantity must be between 1 and 20.");
+    const payment = form.querySelector(
+      'input[name="paymentMethod"]:checked'
+    );
+
+    const location = document.getElementById("order-location");
+
+    if (!product) {
+      statusElement.textContent = "Please select a product.";
+      return;
     }
 
-    const frame = document.getElementById("submit-frame");
-
-    if (!frame) {
-      return showError("Order submission is unavailable.");
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      statusElement.textContent = "Please enter a valid quantity.";
+      return;
     }
 
-    const paymentMethod =
-      form.querySelector('input[name="paymentMethod"]:checked');
+    if (!payment) {
+      statusElement.textContent = "Please select a payment method.";
+      return;
+    }
 
-    const deliveryOption =
-      document.getElementById("delivery-option");
-
-    if (!paymentMethod || !deliveryOption) {
-      return showError("Please complete all order details.");
+    if (!location || !location.value) {
+      statusElement.textContent = "Please select your location.";
+      return;
     }
 
     const values = {
-  name: form.elements.customerName.value.trim(),
-  phone: form.elements.phone.value.trim(),
-  product: `${p.name} — ${p.color}`,
-  quantity: String(quantity),
-  location: document.getElementById("order-location").value,
-  paymentMethod: form.querySelector(
-    'input[name="paymentMethod"]:checked'
-  ).value
-};
+      name: form.elements.customerName.value.trim(),
+      phone: form.elements.phone.value.trim(),
+      product: product.name,
+      quantity: String(quantity),
+      location: location.value,
+      paymentMethod: payment.value
+    };
 
-    pending = true;
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending order…";
+    if (!values.name || !values.phone) {
+      statusElement.textContent =
+        "Please enter your name and phone number.";
+      return;
+    }
 
-    status.textContent = "Submitting your order…";
+    if (!config.formResponseUrl || !config.entries) {
+      statusElement.textContent =
+        "The order form is not configured correctly.";
+      return;
+    }
 
-    // Build a hidden form that submits directly to Google Forms.
-    const post = document.createElement("form");
+    const iframe = document.createElement("iframe");
+    iframe.name = "google-form-submit";
+    iframe.style.display = "none";
+    document.body.appendChild(iframe);
 
-    post.method = "POST";
-    post.action = config.formResponseUrl;
-    post.target = frame.name;
-    post.acceptCharset = "UTF-8";
-    post.hidden = true;
+    const googleForm = document.createElement("form");
+    googleForm.method = "POST";
+    googleForm.action = config.formResponseUrl;
+    googleForm.target = iframe.name;
+    googleForm.style.display = "none";
 
     Object.entries(values).forEach(([key, value]) => {
-      const input = document.createElement("input");
+      const entryId = config.entries[key];
 
+      if (!entryId) return;
+
+      const input = document.createElement("input");
       input.type = "hidden";
-      input.name = entries[key];
+      input.name = entryId;
       input.value = value;
 
-      post.appendChild(input);
+      googleForm.appendChild(input);
     });
 
-    let completed = false;
+    document.body.appendChild(googleForm);
 
-    function cleanup() {
-      frame.removeEventListener("load", onLoad);
-      post.remove();
-    }
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+    statusElement.textContent = "Sending your order...";
 
-    function onLoad() {
-      if (completed) return;
+    iframe.addEventListener("load", () => {
+      statusElement.textContent =
+        "Your order has been sent. Please contact us if you do not receive a confirmation.";
 
-      completed = true;
-      cleanup();
-
-      pending = false;
-
-      form.hidden = true;
-
-      document.getElementById("success-panel").hidden = false;
-    }
-
-    frame.addEventListener("load", onLoad);
-
-    document.body.appendChild(post);
-
-    post.submit();
-
-    // Handle a failed submission.
-    window.setTimeout(() => {
-      if (completed) return;
-
-      cleanup();
-
-      pending = false;
+      form.reset();
+      updateTotal();
 
       submitButton.disabled = false;
-      submitButton.innerHTML = 'Submit order <span>↗</span>';
+      submitButton.textContent = "Place Order";
 
-      showError(
-        "We could not confirm submission. Please try again."
-      );
-    }, 20000);
+      googleForm.remove();
+      iframe.remove();
+    }, { once: true });
+
+    googleForm.submit();
   });
 
-})();
+  updateTotal();
+});
+

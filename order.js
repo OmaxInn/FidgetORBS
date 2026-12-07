@@ -109,13 +109,13 @@
       /^https:\/\/docs\.google\.com\/forms\/d\/e\/[^/]+\/formResponse$/
         .test(config.formResponseUrl || "") &&
       [
-        "name",
-        "phone",
-        "product",
-        "quantity",
-        "paymentMethod",
-        "deliveryOption"
-      ].every(key =>
+  "name",
+  "phone",
+  "product",
+  "quantity",
+  "location",
+  "paymentMethod"
+].every(key =>
         /^entry\.\d+$/.test(entries[key] || "")
       )
     );

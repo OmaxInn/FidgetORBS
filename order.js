@@ -1,289 +1,188 @@
-
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
-  const products = window.PRODUCTS || [];
+  const products = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
   const config = window.FIDGET_ORDER_CONFIG || {};
-  const entries = config.entries || {};
-
   const form = document.getElementById("order-form");
   const productSelect = document.getElementById("product");
   const quantityInput = document.getElementById("quantity");
   const totalElement = document.getElementById("total");
   const status = document.getElementById("form-status");
   const submitButton = document.getElementById("submit-button");
-  const iframe = document.getElementById("submit-frame");
   const successPanel = document.getElementById("success-panel");
-
-  if (!form || !productSelect || !quantityInput || !iframe) {
-    console.error("Fidget Orbs: Required order elements are missing.");
-    return;
-  }
-
-  const money = amount =>
-    new Intl.NumberFormat("en-ET", {
-      style: "currency",
-      currency: "ETB",
-      maximumFractionDigits: 0
-    }).format(amount);
-
   let submitting = false;
+  let pendingIdempotencyKey = "";
+  let pendingFingerprint = "";
 
-  function showError(message) {
-    status.className = "form-status error";
+  const money = value => new Intl.NumberFormat("en-ET", {
+    style: "currency", currency: "ETB", maximumFractionDigits: 0
+  }).format(value);
+
+  document.querySelectorAll(".year").forEach(el => el.textContent = new Date().getFullYear());
+  document.querySelectorAll("[data-payment-instructions]").forEach(el => {
+    const value = config.paymentInstructions?.[el.dataset.paymentInstructions];
+    if (value) el.textContent = value;
+  });
+
+  function showStatus(message, isError = false) {
+    status.className = isError ? "form-status error" : "form-status";
     status.textContent = message;
   }
 
-  function showStatus(message) {
-    status.className = "form-status";
-    status.textContent = message;
-  }
-
-  function getProduct() {
-    return products.find(
-      product => product.id === productSelect.value
-    );
+  function selectedProduct() {
+    return products.find(product => product.id === productSelect.value);
   }
 
   function updateTotal() {
-    const product = getProduct();
+    const product = selectedProduct();
     const quantity = Number(quantityInput.value);
-
-    if (!product || !Number.isInteger(quantity) ||
-        quantity < 1 || quantity > 20) {
-      totalElement.textContent = "Select a product";
-      return;
-    }
-
-    totalElement.textContent = money(product.price * quantity);
+    totalElement.textContent = product && Number.isInteger(quantity) && quantity >= 1 && quantity <= 20
+      ? money(product.price * quantity)
+      : "Select a product";
   }
 
-  function updateProduct() {
-    const product = getProduct();
-
+  function updateSelectedProduct() {
+    const product = selectedProduct();
     const name = document.getElementById("selected-name");
     const color = document.getElementById("selected-color");
     const price = document.getElementById("selected-price");
     const imageBox = document.getElementById("selected-image");
-
+    imageBox.replaceChildren();
     if (!product) {
       name.textContent = "Choose a product";
-      color.textContent = "Select a design and color";
-      price.textContent = "Price not available";
-      imageBox.replaceChildren();
+      color.textContent = "Select a color";
+      price.textContent = "500 ETB each";
       imageBox.textContent = "FO";
       updateTotal();
       return;
     }
-
     name.textContent = product.name;
     color.textContent = product.color;
     price.textContent = money(product.price) + " each";
-
-    imageBox.replaceChildren();
-
-    if (product.image) {
-      const img = document.createElement("img");
-      img.src = product.image;
-      img.alt = product.name;
-      img.loading = "lazy";
-
-      img.onerror = () => {
-        imageBox.replaceChildren();
-        imageBox.textContent = "FO";
-      };
-
-      imageBox.appendChild(img);
-    } else {
-      imageBox.textContent = "FO";
-    }
-
+    const image = document.createElement("img");
+    image.srcset = `${product.mobileImage || product.image} 448w, ${product.image} 896w`;
+    image.sizes = "76px";
+    image.src = product.image;
+    image.alt = product.name;
+    image.width = product.width;
+    image.height = product.height;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.onerror = () => { imageBox.replaceChildren(); imageBox.textContent = "FO"; };
+    imageBox.appendChild(image);
     updateTotal();
   }
 
   function loadProducts() {
-    productSelect.replaceChildren();
-
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "Choose a spinner";
-    productSelect.appendChild(placeholder);
-
-    if (!Array.isArray(products) || products.length === 0) {
-      placeholder.textContent = "Products unavailable";
-      console.error("Fidget Orbs: Products are missing.");
-      return;
-    }
-
+    productSelect.replaceChildren(new Option("Choose a spinner", ""));
     products.forEach(product => {
-      const option = document.createElement("option");
-      option.value = product.id;
-      option.textContent =
-        `${product.name} — ${money(product.price)}`;
-
-      productSelect.appendChild(option);
+      productSelect.add(new Option(`${product.name} — ${money(product.price)}`, product.id));
     });
-
     const item = new URLSearchParams(location.search).get("item");
+    if (item && products.some(product => product.id === item)) productSelect.value = item;
+    updateSelectedProduct();
+  }
 
-    if (item && products.some(product => product.id === item)) {
-      productSelect.value = item;
+  function makeIdempotencyKey() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function endpointReady() {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(config.webAppUrl || "");
+  }
+
+  function showSavedOrder(order) {
+    if (!order || !order.orderId || order.total == null) {
+      throw new Error("The server response was incomplete. Your order was not confirmed.");
     }
+    document.getElementById("success-order-id").textContent = order.orderId;
+    document.getElementById("success-message").textContent = order.message || "Your order was saved successfully.";
+    document.getElementById("track-order-link").href = `track.html?orderId=${encodeURIComponent(order.orderId)}`;
+    form.hidden = true;
+    successPanel.hidden = false;
   }
 
-  function isConfigured() {
-    const required = [
-      "name",
-      "phone",
-      "product",
-      "quantity",
-      "location",
-      "paymentMethod"
-    ];
-
-    return (
-      /^https:\/\/docs\.google\.com\/forms\/d\/e\/[^/]+\/formResponse$/
-        .test(config.formResponseUrl || "") &&
-      required.every(key =>
-        /^entry\.\d+$/.test(entries[key] || "")
-      )
-    );
-  }
-
-  productSelect.addEventListener("change", updateProduct);
+  productSelect.addEventListener("change", updateSelectedProduct);
   quantityInput.addEventListener("input", updateTotal);
-
-  document.querySelectorAll(".year").forEach(element => {
-    element.textContent = new Date().getFullYear();
-  });
-
   loadProducts();
-  updateProduct();
 
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-
     if (submitting) return;
     if (!form.reportValidity()) return;
-
-    if (!isConfigured()) {
-      showError("Your Google Forms configuration is incomplete.");
+    if (!endpointReady()) {
+      showStatus("The order service is not configured yet. Please contact us.", true);
       return;
     }
-
-    const product = getProduct();
+    const product = selectedProduct();
     const quantity = Number(quantityInput.value);
-    const payment = form.querySelector(
-      'input[name="paymentMethod"]:checked'
-    );
-    const location = document.getElementById("order-location");
-
-    if (!product) {
-      showError("Please select a product.");
+    const payment = form.querySelector('input[name="paymentMethod"]:checked');
+    const locationField = document.getElementById("order-location");
+    const customerName = form.elements.customerName.value.trim();
+    const phone = form.elements.phone.value.trim();
+    if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 20 || !payment || !locationField.value || !customerName || !phone) {
+      showStatus("Check the product, quantity, contact details, location, and payment method.", true);
       return;
     }
 
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
-      showError("Quantity must be between 1 and 20.");
-      return;
-    }
-
-    if (!payment || !location.value) {
-      showError("Please select your payment method and location.");
-      return;
-    }
-
-    const values = {
-      name: form.elements.customerName.value.trim(),
-      phone: form.elements.phone.value.trim(),
-
-      // Important: send the exact Google Forms product choice.
-      product: product.name,
-
-      quantity: String(quantity),
-      location: location.value,
-      paymentMethod: payment.value
+    const payload = {
+      action: "createOrder",
+      customerName,
+      phone,
+      productId: product.id,
+      productName: product.name,
+      quantity,
+      unitPrice: product.price,
+      totalPrice: product.price * quantity,
+      location: locationField.value,
+      paymentMethod: payment.value,
+      website: form.elements.website.value
     };
-
-    if (!values.name || !values.phone) {
-      showError("Please enter your name and phone number.");
-      return;
+    const fingerprint = JSON.stringify(payload);
+    if (!pendingIdempotencyKey || pendingFingerprint !== fingerprint) {
+      pendingIdempotencyKey = makeIdempotencyKey();
+      pendingFingerprint = fingerprint;
     }
-
-    const post = document.createElement("form");
-    post.method = "POST";
-    post.action = config.formResponseUrl;
-    post.target = iframe.name;
-    post.acceptCharset = "UTF-8";
-    post.style.display = "none";
-
-    Object.entries(values).forEach(([key, value]) => {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = entries[key];
-      input.value = value;
-      post.appendChild(input);
-    });
+    payload.idempotencyKey = pendingIdempotencyKey;
 
     submitting = true;
     submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
-    showStatus("Sending your order...");
-
-    let completed = false;
-
-    function cleanup() {
-      iframe.removeEventListener("load", onLoad);
-      clearTimeout(timeout);
-      post.remove();
-    }
-
-    function onLoad() {
-      if (completed) return;
-
-      completed = true;
-      cleanup();
-
-      submitting = false;
-
-      form.hidden = true;
-      successPanel.hidden = false;
-
-      submitButton.disabled = false;
-    }
-
-    iframe.addEventListener("load", onLoad);
-
-    document.body.appendChild(post);
-
-    let timeout = setTimeout(() => {
-      if (completed) return;
-
-      completed = true;
-      cleanup();
-
-      submitting = false;
-      submitButton.disabled = false;
-      submitButton.innerHTML = 'Submit order <span>↗</span>';
-
-      showError(
-        "We could not confirm the response. Please check your Google Sheet before submitting again."
-      );
-    }, 20000);
-
+    submitButton.textContent = "Saving your order…";
+    showStatus("Sending your order securely…");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
-      post.submit();
+      const response = await fetch(config.webAppUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+        redirect: "follow",
+        credentials: "omit",
+        cache: "no-store"
+      });
+      const text = await response.text();
+      let result;
+      try { result = JSON.parse(text); }
+      catch (_) { throw new Error("The order service returned an unreadable response."); }
+      if (!response.ok || !result.ok) throw new Error(result.error || "The order could not be saved.");
+      showSavedOrder(result.order);
+      pendingIdempotencyKey = "";
+      pendingFingerprint = "";
+      showStatus("");
     } catch (error) {
-      completed = true;
-      cleanup();
-
+      const message = error.name === "AbortError"
+        ? "The request timed out. Your order may have reached the server; retrying uses the same request key to prevent a duplicate."
+        : `${error.message || "Network error."} If the connection was interrupted, retry safely; duplicate submissions use the same request key.`;
+      showStatus(message, true);
+    } finally {
+      clearTimeout(timer);
       submitting = false;
       submitButton.disabled = false;
-      submitButton.innerHTML = 'Submit order <span>↗</span>';
-
-      console.error("Fidget Orbs submission error:", error);
-      showError("There was a problem sending your order. Please try again.");
+      submitButton.innerHTML = "Submit order <span>↗</span>";
     }
   });
 });
-

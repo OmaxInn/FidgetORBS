@@ -1,56 +1,18 @@
+// Single public product catalogue. Keep IDs, names and prices in sync with
+// APPROVED_PRODUCTS in Code.gs; the backend remains authoritative for prices.
+window.PRODUCTS = [
+  { id: "black", name: "black", color: "Black", price: 500, image: "Assets/FullBlack.webp", mobileImage: "Assets/mobile/FullBlack.webp", width: 896, height: 1200 },
+  { id: "black-white", name: "black & white", color: "Black & White", price: 500, image: "Assets/BalckWhite.webp", mobileImage: "Assets/mobile/BalckWhite.webp", width: 896, height: 1200 },
+  { id: "white-black", name: "White & black", color: "White & Black", price: 500, image: "Assets/WhiteBlack.webp", mobileImage: "Assets/mobile/WhiteBlack.webp", width: 896, height: 1200 },
+  { id: "green", name: "green", color: "Green", price: 500, image: "Assets/FullGreen.webp", mobileImage: "Assets/mobile/FullGreen.webp", width: 896, height: 1200 },
+  { id: "green-black", name: "green and balck", color: "Green & Black", price: 500, image: "Assets/GreenBlack.webp", mobileImage: "Assets/mobile/GreenBlack.webp", width: 896, height: 1200 },
+  { id: "black-and-green", name: "Black and Green", color: "Black & Green", price: 500, image: "Assets/GreenBlack.webp", mobileImage: "Assets/mobile/GreenBlack.webp", width: 896, height: 1200 }
+];
+
+// The All Six image is promotional only and is not an orderable item.
 window.FIDGET_DEMO = {
   name: "All Six Designs",
-  image: "Assets/AllSix.webp"
+  image: "Assets/AllSix.webp",
+  width: 896,
+  height: 1200
 };
-
-window.PRODUCTS = [
-  {
-    id: "Black & White",
-    name: "Black & White",
-    color: "Black & White",
-    price: 500,
-    image: "Assets/BalckWhite.webp"
-  },
-  {
-    id: "Black",
-    name: "Black",
-    color: "Black",
-    price: 500,
-    image: "Assets/FullBlack.webp"
-  },
-  {
-    id: "Green",
-    name: "Green",
-    color: "Green",
-    price: 500,
-    image: "Assets/FullGreen.webp"
-  },
-  {
-    id: "Transparent",
-    name: "Transparent",
-    color: "Special Edition",
-    price: 1000,
-    image: "Assets/Gemini_Generated_Image_lskhp3lskhp3lskh.webp"
-  },
-  {
-    id: "Green & Black",
-    name: "Green & Black",
-    color: "Green & Black",
-    price: 500,
-    image: "Assets/GreenBlack.webp"
-  },
-   {
-    id: "Black & Green ",
-    name: "Black & Green",
-    color: "Black & Green",
-    price: 500,
-    image: "Assets/GreenBlack.webp"
-  },
-  {
-    id: "White & Black",
-    name: "White & Black",
-    color: "White & Black",
-    price: 500,
-    image: "Assets/WhiteBlack.webp"
-  }
-];

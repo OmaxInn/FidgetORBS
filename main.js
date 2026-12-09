@@ -48,8 +48,13 @@
           <div class="product-image">
             <img
               src="${escapeAttr(p.image)}"
+              srcset="${escapeAttr(p.mobileImage)} 448w, ${escapeAttr(p.image)} 896w"
+              sizes="(max-width: 619px) 44vw, (max-width: 759px) 28vw, 300px"
               alt="${escapeAttr(p.color + " " + p.name)}"
+              width="${Number(p.width) || 896}"
+              height="${Number(p.height) || 1200}"
               loading="lazy"
+              decoding="async"
               onerror="this.style.display='none';this.nextElementSibling.hidden=false"
             >
 
@@ -90,13 +95,6 @@
   let showingA = true;
   let changing = false;
 
-  // Preload all product images
-  const preloadedImages = products.map(product => {
-    const img = new Image();
-    img.src = product.image;
-    return img;
-  });
-
   // Show the next product
   async function showNextProduct() {
     if (changing) return;
@@ -110,18 +108,12 @@
     const nextImage = showingA ? imageB : imageA;
 
     try {
-      // Wait until the next product image is loaded
-      const preload = preloadedImages[nextIndex];
-
-      if (!preload.complete) {
-        await new Promise((resolve, reject) => {
-          preload.onload = resolve;
-          preload.onerror = reject;
-        });
-      }
-
       // Prepare the next image
+      nextImage.srcset = `${product.mobileImage || product.image} 448w, ${product.image} 896w`;
+      nextImage.sizes = "(max-width: 759px) 300px, 460px";
       nextImage.src = product.image;
+      nextImage.width = product.width || 896;
+      nextImage.height = product.height || 1200;
       nextImage.alt = product.name;
       nextImage.removeAttribute("aria-hidden");
 
@@ -156,6 +148,7 @@
 
   // Change product every 2 seconds
   if (
+    window.matchMedia("(min-width: 760px)").matches &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
     products.length > 1
   ) {

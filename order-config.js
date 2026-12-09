@@ -1,14 +1,9 @@
-
 window.FIDGET_ORDER_CONFIG = {
-  formResponseUrl:
-    "https://docs.google.com/forms/d/e/1FAIpQLSctB9C83TjdZaQox6P_5fbFkbdJQqhuAahn9kQhEktdBH3mLg/formResponse",
-
-  entries: {
-    name: "entry.6404235",
-    phone: "entry.280761080",
-    product: "entry.238176769",
-    quantity: "entry.911878539",
-    location: "entry.1778509913",
-    paymentMethod: "entry.520642144"
+  // Set this to the deployed Apps Script URL ending in /exec.
+  webAppUrl: "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE",
+  paymentInstructions: {
+    "Cash In Person": "Pay in person.",
+    Telebirr: "No: 251943890927 · Name: Oumer",
+    CBE: "Acc: 1000780516805 · Name: Oumer"
   }
 };

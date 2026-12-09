@@ -58,7 +58,7 @@ body {
     var(--bg);
 
   color: var(--ink);
-  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-family: "Manrope", "Segoe UI", Arial, sans-serif;
   font-size: 14px;
   line-height: 1.6;
 
@@ -373,8 +373,9 @@ section {
   position: relative;
   isolation: isolate;
 
-  width: min(90vw, 350px);
+  width: min(86vw, 330px);
   aspect-ratio: 1;
+  overflow: hidden;
 
   margin: 5px auto 12px;
 
@@ -998,7 +999,84 @@ section {
 .form-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0 14px;
+  gap: 0 18px;
+}
+
+.form-card form > label,
+.form-grid > label {
+  min-width: 0;
+}
+
+.form-card h2:not(:first-child) {
+  margin-top: 30px;
+  padding-top: 2px;
+}
+
+.form-hint {
+  margin: -8px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.payment-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.form-card label.payment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  min-height: 92px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 13px;
+  background: rgba(8,11,16,.48);
+  cursor: pointer;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.payment-option:has(input:checked) {
+  border-color: var(--blue);
+  background: rgba(101,184,255,.09);
+  box-shadow: 0 0 0 2px rgba(101,184,255,.08);
+}
+
+.payment-option input[type="radio"] {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: var(--blue);
+}
+
+.payment-option > span {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.payment-option strong {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.payment-option small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.payment-option:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 /* =====================================================
@@ -1137,6 +1215,30 @@ section {
   font-size: 13px;
 }
 
+.order-honeypot {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.success-panel .order-number-label {
+  margin: 20px 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.success-panel .order-number {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--blue-soft);
+  font-family: "DM Mono", monospace;
+  font-size: clamp(18px, 5vw, 24px);
+  letter-spacing: .04em;
+}
+
 /* Form messages */
 .form-status {
   min-height: 22px;
@@ -1156,6 +1258,8 @@ section {
 ===================================================== */
 
 .success-panel {
+  width: 100%;
+  margin: 0;
   padding: 20px 0;
   text-align: center;
 }
@@ -1590,13 +1694,68 @@ section {
   }
 
   .form-card {
-    padding: 18px 14px;
+    padding: 20px 16px;
   }
 
   .selected-image {
-    flex-basis: 65px;
-    width: 65px;
-    height: 65px;
+    flex-basis: 58px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .site-header {
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .button-small {
+    min-height: 38px;
+    padding-inline: 9px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .announcement {
+    font-size: 9px;
+    letter-spacing: .055em;
+  }
+
+  .hero {
+    padding-top: 32px;
+  }
+
+  .products-section,
+  .story-section,
+  .cta-section {
+    padding-block: 38px;
+  }
+
+  .product-grid {
+    gap: 10px;
+  }
+
+  .product-card {
+    padding: 8px;
+  }
+
+  .product-info {
+    min-height: 88px;
+  }
+
+  .form-card {
+    padding: 22px 16px;
+  }
+
+  .form-grid {
+    gap: 0;
+  }
+
+  .total-row strong {
+    font-size: 16px;
   }
 }
 

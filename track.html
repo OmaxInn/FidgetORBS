@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check the status of your Fidget Orbs order.">
+  <meta name="theme-color" content="#10131a">
+  <title>Track Your Order | Fidget Orbs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="track.css">
+</head>
+<body>
+  <div class="announcement">FIDGET ORBS — ORDER TRACKING</div>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark"></span>FIDGET ORBS<span class="brand-dot">.</span></a>
+    <nav aria-label="Main navigation"><a href="index.html#products">Collection</a><a href="order.html">Order</a></nav>
+    <a class="button button-small" href="index.html">Home</a>
+  </header>
+  <main class="track-wrap">
+    <section class="track-card">
+      <p class="eyebrow">ORDER TRACKING</p>
+      <h1>Your order,<br><em>at a glance.</em></h1>
+      <p class="track-intro">Enter the order number and the phone number used at checkout.</p>
+      <form id="track-form" class="track-form">
+        <label>Order number<input id="track-order-id" name="orderId" required maxlength="40" placeholder="FO-20261209-001" autocapitalize="characters"></label>
+        <label>Phone number<input id="track-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="+251..."></label>
+        <button class="button" id="track-submit" type="submit">Find my order</button>
+      </form>
+      <p id="track-message" class="form-status" role="status" aria-live="polite"></p>
+      <div id="track-result" class="track-result" hidden>
+        <div class="track-state"><span>ORDER STATUS</span><strong id="result-status"></strong></div>
+        <dl>
+          <div><dt>Order number</dt><dd id="result-id"></dd></div>
+          <div><dt>Product</dt><dd id="result-product"></dd></div>
+          <div><dt>Quantity</dt><dd id="result-quantity"></dd></div>
+          <div><dt>Total</dt><dd id="result-total"></dd></div>
+          <div><dt>Location</dt><dd id="result-location"></dd></div>
+          <div><dt>Payment method</dt><dd id="result-payment"></dd></div>
+          <div><dt>Payment status</dt><dd id="result-payment-status"></dd></div>
+        </dl>
+      </div>
+      <a class="button track-back" href="index.html">Back to Fidget Orbs</a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <a class="brand" href="index.html"><span class="brand-mark"></span>FIDGET ORBS<span class="brand-dot">.</span></a>
+    <span>© <span class="year"></span> Fidget Orbs</span>
+    <a href="order.html">Place an order ↗</a>
+  </footer>
+  <script src="order-config.js"></script>
+  <script src="track.js"></script>
+</body>
+</html>

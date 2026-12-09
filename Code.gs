@@ -1,183 +1,349 @@
-/*
- FIDGET ORBS ORDER BACKEND
- 1) Create a Google Sheet and copy its ID into SHEET_ID below.
- 2) Create a Google Drive folder for payment screenshots and copy its ID into DRIVE_FOLDER_ID.
- 3) Deploy as a Web App: Execute as Me; access Anyone.
- 4) Copy the /exec URL into js/config.js.
- Do not put bank passwords, PINs, or private login credentials here.
-*/
+/**
+ * Fidget Orbs order API.
+ * Configure SPREADSHEET_ID and ADMIN_SECRET in Apps Script > Project Settings
+ * > Script Properties. Deploy as a web app that executes as the owner.
+ *
+ * Public operations: POST {action:"createOrder", ...}; GET
+ * ?action=track&orderId=...&phone=...
+ * Administrative operation: POST {action:"adminUpdate", ...}; never put the
+ * admin secret in website JavaScript.
+ */
 
-const SHEET_ID = "PASTE_GOOGLE_SHEET_ID_HERE";
-const DRIVE_FOLDER_ID = "PASTE_GOOGLE_DRIVE_FOLDER_ID_HERE";
-const SHEET_NAME = "Orders";
-
-// Keep this product list in sync with js/products.js. Prices are ETB.
-
-const PRODUCTS = {
-  "black-white": {
-    name: "Black & White",
-    price: 500
-  },
-  "full-black": {
-    name: "Full Black",
-    price: 500
-  },
-  "full-green": {
-    name: "Full Green",
-    price: 500
-  },
-  "gemini": {
-    name: "Gemini",
-    price: 500
-  },
-  "green-black": {
-    name: "Green & Black",
-    price: 500
-  },
-  "white-black": {
-    name: "White & Black",
-    price: 500
-  }
+const ORDER_SHEET_NAME = "Orders";
+const ORDER_HEADERS = [
+  "Timestamp", "Order ID", "Customer Name", "Phone Number", "Product ID",
+  "Product Name", "Quantity", "Unit Price", "Total Price", "Location",
+  "Payment Method", "Order Status", "Payment Status", "Idempotency Key"
+];
+const ORDER_STATUSES = ["Pending", "Confirmed", "Processing", "Ready", "Completed", "Cancelled"];
+const PAYMENT_STATUSES = ["Unpaid", "Awaiting Verification", "Paid", "Refunded"];
+const ALLOWED_PAYMENTS = ["Cash In Person", "Telebirr", "CBE"];
+const ALLOWED_LOCATIONS = ["SHOPIES", "AHUN", "STAIRS", "TOY STORE", "REMOTE", "OTHER"];
+const APPROVED_PRODUCTS = {
+  "black": { name: "black", price: 500 },
+  "black-white": { name: "black & white", price: 500 },
+  "white-black": { name: "White & black", price: 500 },
+  "green": { name: "green", price: 500 },
+  "green-black": { name: "green and balck", price: 500 },
+  "black-and-green": { name: "Black and Green", price: 500 }
 };
 
-
 function doGet(e) {
-  const action = e && e.parameter && e.parameter.action;
-  if (action === "getOrder") {
-    const result = getOrder_(String(e.parameter.id || ""));
-    return jsonp_(e.parameter.callback, result);
+  try {
+    const params = (e && e.parameter) || {};
+    if (params.action === "track") {
+      return jsonOutput_(trackOrder_(params.orderId, params.phone));
+    }
+    if (params.action === "health") {
+      return jsonOutput_({ ok: true, service: "fidget-orbs-orders" });
+    }
+    return jsonOutput_({ ok: false, error: "Unknown operation." });
+  } catch (error) {
+    return jsonOutput_({ ok: false, error: publicError_(error) });
   }
-  return ContentService.createTextOutput("Fidget Orbs order service is running.");
 }
-
 
 function doPost(e) {
-  let result;
-
   try {
-    const p = (e && e.parameter) || {};
+    const request = parseRequest_(e);
+    if (request.action === "createOrder") return jsonOutput_(createOrder_(request));
+    if (request.action === "adminUpdate") return jsonOutput_(adminUpdate_(request));
+    return jsonOutput_({ ok: false, error: "Unknown operation." });
+  } catch (error) {
+    return jsonOutput_({ ok: false, error: publicError_(error) });
+  }
+}
 
-    if (p.action !== "createOrder") {
-      throw new Error("Invalid request.");
-    }
+function createOrder_(request) {
+  const name = cleanText_(request.customerName, 100);
+  const phone = cleanText_(request.phone, 30);
+  const productId = cleanText_(request.productId, 60);
+  const quantity = Number(request.quantity);
+  const location = cleanText_(request.location, 80);
+  const paymentMethod = cleanText_(request.paymentMethod, 30);
+  const idempotencyKey = cleanText_(request.idempotencyKey, 100);
+  const product = Object.prototype.hasOwnProperty.call(APPROVED_PRODUCTS, productId)
+    ? APPROVED_PRODUCTS[productId]
+    : null;
 
-    result = createOrder_(p);
+  if (!name || !phone || !productId || !location || !paymentMethod) {
+    throw new Error("Please complete every required order field.");
+  }
+  if (!/^\+?[0-9 ().-]{7,30}$/.test(phone) || phone.replace(/\D/g, "").length < 7) {
+    throw new Error("Enter a valid phone number.");
+  }
+  if (!product) throw new Error("That product is not available.");
+  if (!ALLOWED_LOCATIONS.includes(location)) throw new Error("Choose a valid location.");
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+    throw new Error("Quantity must be between 1 and 20.");
+  }
+  if (!ALLOWED_PAYMENTS.includes(paymentMethod)) throw new Error("Choose a valid payment method.");
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(idempotencyKey)) {
+    throw new Error("Refresh the page and try submitting again.");
+  }
+  if (String(request.website || "").trim()) throw new Error("Order could not be accepted.");
 
-  } catch (err) {
-    result = {
-      ok: false,
-      error: err.message || "Could not save order."
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getOrdersSheet_();
+    const columns = getColumnMap_(sheet);
+    const existing = findByValue_(sheet, columns["Idempotency Key"], idempotencyKey);
+    if (existing) return confirmationFromRow_(sheet, columns, existing);
+
+    enforcePhoneRateLimit_(phone);
+    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd");
+    const orderId = nextOrderId_(sheet, columns["Order ID"], today);
+    const total = product.price * quantity;
+    const row = new Array(sheet.getLastColumn()).fill("");
+    const values = {
+      "Timestamp": new Date(), "Order ID": orderId,
+      "Customer Name": safeCell_(name), "Phone Number": safeCell_(phone),
+      "Product ID": productId, "Product Name": product.name,
+      "Quantity": quantity, "Unit Price": product.price, "Total Price": total,
+      "Location": safeCell_(location), "Payment Method": paymentMethod,
+      "Order Status": "Pending",
+      "Payment Status": paymentMethod === "Cash In Person" ? "Unpaid" : "Awaiting Verification",
+      "Idempotency Key": idempotencyKey
     };
+    Object.keys(values).forEach(header => row[columns[header] - 1] = values[header]);
+    sheet.appendRow(row);
+    SpreadsheetApp.flush();
+
+    return {
+      ok: true,
+      order: {
+        orderId: orderId, customerName: name, product: product.name,
+        quantity: quantity, total: total, orderStatus: "Pending",
+        paymentStatus: values["Payment Status"],
+        message: "Your order was saved. Keep your order number to track it."
+      }
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function trackOrder_(orderIdValue, phoneValue) {
+  const orderId = cleanText_(orderIdValue, 40).toUpperCase();
+  const phone = normalizePhone_(phoneValue);
+  if (!/^FO-\d{8}-\d{3,}$/.test(orderId) || phone.length < 7) {
+    throw new Error("Enter a valid order number and phone number.");
   }
 
-  const message = JSON.stringify({
-    type: "fidget-orbs-response",
-    data: result
-  }).replace(/</g, "\\u003c");
+  const sheet = getOrdersSheet_();
+  const columns = getColumnMap_(sheet);
+  const rowNumber = findByValue_(sheet, columns["Order ID"], orderId);
+  if (!rowNumber) throw new Error("We could not find an order with those details.");
 
-  const html = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-      </head>
-      <body>
-        <script>
-          window.parent.postMessage(${message}, "*");
-        </script>
-      </body>
-    </html>
-  `;
-
-  return HtmlService
-    .createHtmlOutput(html)
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  const row = sheet.getRange(rowNumber, 1, 1, sheet.getLastColumn()).getValues()[0];
+  if (normalizePhone_(row[columns["Phone Number"] - 1]) !== phone) {
+    throw new Error("We could not find an order with those details.");
+  }
+  return { ok: true, order: publicOrder_(row, columns) };
 }
 
-function createOrder_(p) {
-  validateSetup_();
-  const name = clean_(p.customerName, 100);
-  const phone = clean_(p.phone, 30);
-  const productId = clean_(p.productId, 60);
-  const quantity = Number(p.quantity);
-  const paymentMethod = clean_(p.paymentMethod, 30);
-  const notes = clean_(p.notes, 500);
-  if (!name || !phone) throw new Error("Name and phone number are required.");
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) throw new Error("Quantity must be between 1 and 20.");
-  if (!["Telebirr", "CBE"].includes(paymentMethod)) throw new Error("Choose a valid payment method.");
-  const product = PRODUCTS[productId];
-  if (!product || !(Number(product.price) > 0)) throw new Error("This product is unavailable or its price has not been configured.");
-  const data = String(p.proofData || "");
-  const mime = String(p.proofMimeType || "");
-  if (!data || !["image/png", "image/jpeg", "image/webp"].includes(mime)) throw new Error("A valid payment screenshot is required.");
-  if (data.length > 4.2 * 1024 * 1024) throw new Error("Screenshot is too large. Please upload an image under 3 MB.");
+function adminUpdate_(request) {
+  const expected = PropertiesService.getScriptProperties().getProperty("ADMIN_SECRET");
+  const supplied = String(request.adminSecret || "");
+  if (!expected || !constantTimeEquals_(expected, supplied)) throw new Error("Not authorized.");
 
-  const bytes = Utilities.base64Decode(data);
-  const extension = mime === "image/png" ? "png" : (mime === "image/webp" ? "webp" : "jpg");
-  const blob = Utilities.newBlob(bytes, mime, "payment-" + Date.now() + "." + extension);
-  const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
-  const file = folder.createFile(blob);
-  file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+  const orderId = cleanText_(request.orderId, 40).toUpperCase();
+  const orderStatus = cleanText_(request.orderStatus, 30);
+  const paymentStatus = cleanText_(request.paymentStatus, 40);
+  if (!orderStatus && !paymentStatus) throw new Error("Provide an order status or payment status to update.");
+  if (orderStatus && !ORDER_STATUSES.includes(orderStatus)) throw new Error("Invalid order status.");
+  if (paymentStatus && !PAYMENT_STATUSES.includes(paymentStatus)) throw new Error("Invalid payment status.");
 
-  const orderId = "FO-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd") + "-" + Utilities.getUuid().slice(0, 8).toUpperCase();
-  const total = Number(product.price) * quantity;
-  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
-  if (!sheet) throw new Error("Orders sheet tab not found. Create a tab named Orders.");
-  sheet.appendRow([
-    new Date(), orderId, name, phone, productId, product.name, quantity, product.price,
-    total, paymentMethod, file.getId(), file.getUrl(), "Pending", "Pending verification", notes
-  ]);
-  return { ok: true, orderId: orderId };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getOrdersSheet_();
+    const columns = getColumnMap_(sheet);
+    const rowNumber = findByValue_(sheet, columns["Order ID"], orderId);
+    if (!rowNumber) throw new Error("Order not found.");
+    if (orderStatus) sheet.getRange(rowNumber, columns["Order Status"]).setValue(orderStatus);
+    if (paymentStatus) sheet.getRange(rowNumber, columns["Payment Status"]).setValue(paymentStatus);
+    SpreadsheetApp.flush();
+    return { ok: true, orderId: orderId, orderStatus: orderStatus || "unchanged", paymentStatus: paymentStatus || "unchanged" };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
-function getOrder_(orderId) {
-  validateSetup_();
-  if (!/^FO-\d{8}-[A-F0-9]{8}$/.test(orderId)) return { ok: false, error: "Invalid order link." };
-  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
-  if (!sheet || sheet.getLastRow() < 2) return { ok: false, error: "Order not found." };
-  const rows = sheet.getDataRange().getValues();
-  for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][1]) === orderId) {
-      return { ok: true, order: {
-        orderId: orderId,
-        product: String(rows[i][5]),
-        quantity: String(rows[i][6]),
-        total: Number(rows[i][8]).toLocaleString("en-ET") + " ETB",
-        paymentMethod: String(rows[i][9]),
-        status: String(rows[i][12] || "Pending"),
-        paymentStatus: String(rows[i][13] || "Pending verification"),
-        createdAt: Utilities.formatDate(new Date(rows[i][0]), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm")
-      }};
+/** Admin convenience function, callable only inside the Apps Script editor. */
+function updateOrderStatusFromEditor(orderId, orderStatus, paymentStatus) {
+  const secret = PropertiesService.getScriptProperties().getProperty("ADMIN_SECRET");
+  return adminUpdate_({
+    orderId: orderId, orderStatus: orderStatus,
+    paymentStatus: paymentStatus, adminSecret: secret
+  });
+}
+
+/**
+ * Optional editor workflow: set ADMIN_UPDATE_ORDER_ID and one or both of
+ * ADMIN_UPDATE_ORDER_STATUS / ADMIN_UPDATE_PAYMENT_STATUS in Script Properties,
+ * run once, then the one-time inputs are removed automatically.
+ */
+function runAdminUpdateFromEditor() {
+  const properties = PropertiesService.getScriptProperties();
+  const orderId = properties.getProperty("ADMIN_UPDATE_ORDER_ID");
+  const orderStatus = properties.getProperty("ADMIN_UPDATE_ORDER_STATUS");
+  const paymentStatus = properties.getProperty("ADMIN_UPDATE_PAYMENT_STATUS");
+  try {
+    return adminUpdate_({
+      orderId: orderId, orderStatus: orderStatus, paymentStatus: paymentStatus,
+      adminSecret: properties.getProperty("ADMIN_SECRET")
+    });
+  } finally {
+    properties.deleteProperty("ADMIN_UPDATE_ORDER_ID");
+    properties.deleteProperty("ADMIN_UPDATE_ORDER_STATUS");
+    properties.deleteProperty("ADMIN_UPDATE_PAYMENT_STATUS");
+  }
+}
+
+function initializeOrdersSheet() {
+  const sheet = getOrdersSheet_();
+  getColumnMap_(sheet);
+  sheet.setFrozenRows(1);
+  return "Orders headers verified; existing order rows were preserved.";
+}
+
+function getOrdersSheet_() {
+  const spreadsheetId = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if (!spreadsheetId) throw new Error("The spreadsheet has not been configured.");
+  const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  return spreadsheet.getSheetByName(ORDER_SHEET_NAME) || spreadsheet.insertSheet(ORDER_SHEET_NAME);
+}
+
+function getColumnMap_(sheet) {
+  let lastColumn = Math.max(sheet.getLastColumn(), 1);
+  if (sheet.getLastRow() === 0 || (sheet.getLastRow() === 1 && !sheet.getRange(1, 1).getValue())) {
+    sheet.getRange(1, 1, 1, ORDER_HEADERS.length).setValues([ORDER_HEADERS]);
+    lastColumn = ORDER_HEADERS.length;
+  }
+  let headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0].map(String);
+  const aliases = {
+    "Timestamp": ["Created At"], "Phone Number": ["Phone"],
+    "Product Name": ["Product"], "Unit Price": ["Unit Price ETB"],
+    "Total Price": ["Total ETB"]
+  };
+  const map = {};
+  ORDER_HEADERS.forEach(header => {
+    let index = headers.indexOf(header);
+    if (index < 0) {
+      const alias = (aliases[header] || []).find(value => headers.indexOf(value) >= 0);
+      if (alias) index = headers.indexOf(alias);
     }
-  }
-  return { ok: false, error: "Order not found." };
+    if (index < 0) {
+      lastColumn += 1;
+      sheet.getRange(1, lastColumn).setValue(header);
+      headers.push(header);
+      index = lastColumn - 1;
+    }
+    map[header] = index + 1;
+  });
+  return map;
 }
 
-function jsonp_(callback, data) {
-  const safeCallback = String(callback || "");
-  if (!/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(safeCallback)) {
-    return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
-  }
-  return ContentService.createTextOutput(safeCallback + "(" + JSON.stringify(data).replace(/</g, "\\u003c") + ");")
-    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+function nextOrderId_(sheet, orderIdColumn, dateStamp) {
+  const lastRow = sheet.getLastRow();
+  const ids = lastRow > 1
+    ? sheet.getRange(2, orderIdColumn, lastRow - 1, 1).getDisplayValues().flat()
+    : [];
+  let highest = 0;
+  ids.forEach(id => {
+    const match = String(id).match(new RegExp("^FO-" + dateStamp + "-(\\d+)$"));
+    if (match) highest = Math.max(highest, Number(match[1]));
+  });
+  return "FO-" + dateStamp + "-" + String(highest + 1).padStart(3, "0");
 }
 
-function validateSetup_() {
-  if (SHEET_ID.indexOf("PASTE_") === 0 || DRIVE_FOLDER_ID.indexOf("PASTE_") === 0) {
-    throw new Error("The order backend has not been configured by the site owner.");
-  }
+function findByValue_(sheet, column, value) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const found = sheet.getRange(2, column, lastRow - 1, 1)
+    .createTextFinder(String(value)).matchEntireCell(true).findNext();
+  return found ? found.getRow() : 0;
 }
 
-function clean_(value, max) {
-  return String(value || "").replace(/[<>]/g, "").trim().slice(0, max);
+function confirmationFromRow_(sheet, columns, rowNumber) {
+  const row = sheet.getRange(rowNumber, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const order = publicOrder_(row, columns);
+  return {
+    ok: true,
+    order: {
+      orderId: order.orderId, customerName: order.customerName,
+      product: order.product, quantity: order.quantity, total: order.total,
+      orderStatus: order.orderStatus, paymentStatus: order.paymentStatus,
+      message: "Your order was already saved. Keep your order number to track it."
+    }
+  };
 }
 
-// Run once manually to create the header row.
-function setupOrdersSheet() {
-  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME) ||
-    SpreadsheetApp.openById(SHEET_ID).insertSheet(SHEET_NAME);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Created At", "Order ID", "Customer Name", "Phone", "Product ID", "Product", "Quantity", "Unit Price ETB", "Total ETB", "Payment Method", "Screenshot File ID", "Screenshot URL", "Order Status", "Payment Status", "Notes"]);
-    sheet.setFrozenRows(1);
+function publicOrder_(row, columns) {
+  return {
+    orderId: String(row[columns["Order ID"] - 1]),
+    customerName: String(row[columns["Customer Name"] - 1]),
+    product: String(row[columns["Product Name"] - 1]),
+    quantity: Number(row[columns["Quantity"] - 1]),
+    total: Number(row[columns["Total Price"] - 1]),
+    location: String(row[columns["Location"] - 1]),
+    paymentMethod: String(row[columns["Payment Method"] - 1]),
+    orderStatus: String(row[columns["Order Status"] - 1]),
+    paymentStatus: String(row[columns["Payment Status"] - 1])
+  };
+}
+
+function enforcePhoneRateLimit_(phone) {
+  const cache = CacheService.getScriptCache();
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, normalizePhone_(phone));
+  const key = "order-rate-" + Utilities.base64EncodeWebSafe(digest);
+  const attempts = Number(cache.get(key) || 0);
+  if (attempts >= 5) throw new Error("Too many recent orders from this number. Please try again later.");
+  cache.put(key, String(attempts + 1), 600);
+}
+
+function parseRequest_(e) {
+  if (e && e.postData && e.postData.contents) {
+    try { return JSON.parse(e.postData.contents); }
+    catch (error) { throw new Error("The request format was invalid."); }
   }
+  return (e && e.parameter) || {};
+}
+
+function jsonOutput_(value) {
+  // ContentService controls the response transport and redirects JSON output to
+  // script.googleusercontent.com; Apps Script TextOutput cannot set arbitrary
+  // CORS or Cache-Control headers.
+  return ContentService.createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function cleanText_(value, maxLength) {
+  return String(value == null ? "" : value).replace(/[<>\u0000-\u001F]/g, " ").trim().slice(0, maxLength);
+}
+
+function safeCell_(value) {
+  const text = String(value);
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
+}
+
+function normalizePhone_(value) { return String(value || "").replace(/\D/g, ""); }
+
+function constantTimeEquals_(left, right) {
+  left = String(left); right = String(right);
+  let mismatch = left.length ^ right.length;
+  const size = Math.max(left.length, right.length);
+  for (let i = 0; i < size; i++) mismatch |= (left.charCodeAt(i) || 0) ^ (right.charCodeAt(i) || 0);
+  return mismatch === 0;
+}
+
+function publicError_(error) {
+  const message = String(error && error.message || "The request could not be completed.");
+  if (/spreadsheet|sheet|authorization|service|quota|exception|permission/i.test(message)) {
+    console.error("Fidget Orbs backend failure:", message);
+    return "The order service could not save your request. Please try again shortly.";
+  }
+  return message;
 }

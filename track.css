@@ -1,0 +1,48 @@
+.track-wrap {
+  width: min(100% - 32px, 620px);
+  margin: 0 auto;
+  padding: 32px 0 56px;
+}
+
+.track-card {
+  width: 100%;
+  margin: 0;
+  padding: 24px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #171d27, #10151e);
+  box-shadow: var(--shadow);
+}
+
+.track-card h1 {
+  margin-bottom: 12px;
+  font-size: clamp(34px, 10vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -.055em;
+}
+
+.track-card h1 em { color: var(--blue); font-style: normal; }
+.track-intro { margin-bottom: 22px; color: var(--muted); font-size: 13px; }
+.track-form { display: grid; gap: 15px; }
+.track-form label { display: grid; gap: 7px; color: #d9e0e9; font-size: 12px; font-weight: 700; }
+.track-form input {
+  width: 100%; min-height: 48px; padding: 12px 13px;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 11px;
+  background: #0b1018; color: var(--ink); font: inherit; font-size: 16px;
+}
+.track-form input:focus { border-color: var(--blue); outline: 2px solid rgba(101,184,255,.2); }
+.track-form .button, .track-back { width: 100%; }
+.track-result { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(8,11,16,.45); }
+.track-state { display: grid; gap: 5px; margin-bottom: 14px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+.track-state span, .track-result dt { color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+.track-state strong { color: var(--blue-soft); font-size: 16px; }
+.track-result dl { display: grid; gap: 12px; }
+.track-result dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.track-result dd { color: var(--ink); font-size: 12px; text-align: right; overflow-wrap: anywhere; }
+.track-back { margin-top: 18px; }
+
+@media (min-width: 620px) {
+  .track-wrap { padding-block: 55px 75px; }
+  .track-card { padding: 32px; }
+  .track-result dl { grid-template-columns: 1fr 1fr; }
+}

@@ -1,10 +1,7 @@
-
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
-  const products = Array.isArray(window.PRODUCTS)
-    ? window.PRODUCTS : [];
-
+  const products = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
   const config = window.FIDGET_ORDER_CONFIG || {};
 
   const form = document.getElementById("order-form");
@@ -20,52 +17,36 @@ document.addEventListener("DOMContentLoaded", () => {
   let pendingFingerprint = "";
 
   const money = value => new Intl.NumberFormat("en-ET", {
-    style: "currency",
-    currency: "ETB",
-    maximumFractionDigits: 0
+    style: "currency", currency: "ETB", maximumFractionDigits: 0
   }).format(value);
 
-  document.querySelectorAll(".year").forEach(el => {
-    el.textContent = new Date().getFullYear();
-  });
+  document.querySelectorAll(".year").forEach(el => { el.textContent = new Date().getFullYear(); });
 
   document.querySelectorAll("[data-payment-instructions]").forEach(el => {
-    const value =
-      config.paymentInstructions?.[el.dataset.paymentInstructions];
-
+    const value = config.paymentInstructions?.[el.dataset.paymentInstructions];
     if (value) el.textContent = value;
   });
 
   function showStatus(message, isError = false) {
-    status.className = isError
-      ? "form-status error"
-      : "form-status";
-
+    status.className = isError ? "form-status error" : "form-status";
     status.textContent = message;
   }
 
   function selectedProduct() {
-    return products.find(
-      product => product.id === productSelect.value
-    );
+    return products.find(product => product.id === productSelect.value);
   }
 
   function updateTotal() {
     const product = selectedProduct();
     const quantity = Number(quantityInput.value);
-
     totalElement.textContent =
-      product &&
-      Number.isInteger(quantity) &&
-      quantity >= 1 &&
-      quantity <= 20
+      product && Number.isInteger(quantity) && quantity >= 1 && quantity <= 20
         ? money(product.price * quantity)
         : "Select a product";
   }
 
   function updateSelectedProduct() {
     const product = selectedProduct();
-
     const name = document.getElementById("selected-name");
     const color = document.getElementById("selected-color");
     const price = document.getElementById("selected-price");
@@ -87,10 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     price.textContent = money(product.price) + " each";
 
     const image = document.createElement("img");
-
-    image.srcset =
-      `${product.mobileImage || product.image} 448w, ${product.image} 896w`;
-
+    image.srcset = `${product.mobileImage || product.image} 448w, ${product.image} 896w`;
     image.sizes = "76px";
     image.src = product.image;
     image.alt = product.name;
@@ -98,186 +76,95 @@ document.addEventListener("DOMContentLoaded", () => {
     image.height = product.height;
     image.loading = "lazy";
     image.decoding = "async";
-
-    image.onerror = () => {
-      imageBox.replaceChildren();
-      imageBox.textContent = "FO";
-    };
-
+    image.onerror = () => { imageBox.replaceChildren(); imageBox.textContent = "FO"; };
     imageBox.appendChild(image);
 
     updateTotal();
   }
 
   function loadProducts() {
-    productSelect.replaceChildren(
-      new Option("Choose a spinner", "")
-    );
-
+    productSelect.replaceChildren(new Option("Choose a spinner", ""));
     products.forEach(product => {
-      productSelect.add(
-        new Option(
-          `${product.name} — ${money(product.price)}`,
-          product.id
-        )
-      );
+      productSelect.add(new Option(`${product.name} — ${money(product.price)}`, product.id));
     });
-
-    const item =
-      new URLSearchParams(location.search).get("item");
-
-    if (item && products.some(product => product.id === item)) {
-      productSelect.value = item;
-    }
-
+    const item = new URLSearchParams(location.search).get("item");
+    if (item && products.some(product => product.id === item)) productSelect.value = item;
     updateSelectedProduct();
   }
 
   function makeKey() {
-    if (crypto.randomUUID) {
-      return crypto.randomUUID();
-    }
-
+    if (crypto.randomUUID) return crypto.randomUUID();
     const bytes = new Uint8Array(24);
     crypto.getRandomValues(bytes);
-
-    return Array.from(
-      bytes,
-      byte => byte.toString(16).padStart(2, "0")
-    ).join("");
+    return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
   }
 
   function endpointReady() {
-    return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/
-      .test(config.webAppUrl || "");
+    return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(config.webAppUrl || "");
+  }
+
+  // JSONP: loads the Apps Script URL as a <script>; no CORS or iframe needed.
+  function jsonp(params, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const cb = "fo_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+      const url = new URL(config.webAppUrl);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+      url.searchParams.set("callback", cb);
+
+      const script = document.createElement("script");
+      let done = false;
+
+      const cleanup = () => {
+        clearTimeout(timer);
+        window[cb] = () => {};      // ignore any late response
+        script.remove();
+      };
+
+      window[cb] = data => {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Could not reach the order service."));
+      };
+
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("No confirmation received. Your order may have been saved."));
+      }, timeoutMs || 30000);
+
+      script.src = url.toString();
+      document.head.appendChild(script);
+    });
   }
 
   function showSavedOrder(order) {
     if (!order || !order.orderId || order.total == null) {
       throw new Error("The server returned an incomplete confirmation.");
     }
-
-    document.getElementById("success-order-id").textContent =
-      order.orderId;
-
+    document.getElementById("success-order-id").textContent = order.orderId;
     document.getElementById("success-message").textContent =
       order.message || "Your order was saved successfully.";
-
     document.getElementById("track-order-link").href =
       `track.html?orderId=${encodeURIComponent(order.orderId)}`;
-
     form.hidden = true;
     successPanel.hidden = false;
   }
 
-  // Create hidden iframe for Apps Script responses.
-  const iframe = document.createElement("iframe");
-
-  iframe.name = "fidget-order-frame";
-  iframe.title = "Order submission";
-  iframe.style.display = "none";
-
-  document.body.appendChild(iframe);
-
-  function submitThroughIframe(payload) {
-
-    return new Promise((resolve, reject) => {
-
-      const requestId = makeKey();
-      payload.requestId = requestId;
-
-      const hiddenForm = document.createElement("form");
-
-      hiddenForm.method = "POST";
-      hiddenForm.action = config.webAppUrl;
-      hiddenForm.target = iframe.name;
-      hiddenForm.enctype = "application/x-www-form-urlencoded";
-      hiddenForm.acceptCharset = "UTF-8";
-      hiddenForm.style.display = "none";
-
-      Object.entries(payload).forEach(([key, value]) => {
-
-        const input = document.createElement("input");
-
-        input.type = "hidden";
-        input.name = key;
-        input.value = String(value);
-
-        hiddenForm.appendChild(input);
-
-      });
-
-      document.body.appendChild(hiddenForm);
-
-      let finished = false;
-
-      const cleanup = () => {
-        window.removeEventListener("message", onMessage);
-        clearTimeout(timer);
-        hiddenForm.remove();
-      };
-
-      const finish = (callback, value) => {
-        if (finished) return;
-
-        finished = true;
-        cleanup();
-        callback(value);
-      };
-
-      function onMessage(event) {
-
-        if (event.source !== iframe.contentWindow) return;
-
-        const message = event.data;
-
-        if (!message || message.type !== "fidget-orbs-response") {
-          return;
-        }
-
-        const data = message.data;
-
-        if (!data || data.requestId !== requestId) return;
-
-        if (!data.ok) {
-          finish(reject, new Error(data.error || "Order could not be saved."));
-          return;
-        }
-
-        finish(resolve, data);
-
-      }
-
-      window.addEventListener("message", onMessage);
-
-      const timer = setTimeout(() => {
-        finish(
-          reject,
-          new Error(
-            "No confirmation received. Your order may have reached the server. Retry safely."
-          )
-        );
-      }, 30000);
-
-      try {
-        hiddenForm.submit();
-      } catch (error) {
-        finish(reject, error);
-      }
-
-    });
-
-  }
-
   productSelect.addEventListener("change", updateSelectedProduct);
   quantityInput.addEventListener("input", updateTotal);
-
   loadProducts();
 
   form.addEventListener("submit", async event => {
-
     event.preventDefault();
-
     if (submitting) return;
     if (!form.reportValidity()) return;
 
@@ -288,98 +175,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const product = selectedProduct();
     const quantity = Number(quantityInput.value);
+    const payment = form.querySelector('input[name="paymentMethod"]:checked');
+    const locationField = document.getElementById("order-location");
+    const customerName = form.elements.customerName.value.trim();
+    const phone = form.elements.phone.value.trim();
 
-    const payment =
-      form.querySelector('input[name="paymentMethod"]:checked');
-
-    const locationField =
-      document.getElementById("order-location");
-
-    const customerName =
-      form.elements.customerName.value.trim();
-
-    const phone =
-      form.elements.phone.value.trim();
-
-    if (
-      !product ||
-      !Number.isInteger(quantity) ||
-      quantity < 1 ||
-      quantity > 20 ||
-      !payment ||
-      !locationField.value ||
-      !customerName ||
-      !phone
-    ) {
-      showStatus(
-        "Check your product, quantity, contact details, location and payment method.",
-        true
-      );
+    if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 20 ||
+        !payment || !locationField.value || !customerName || !phone) {
+      showStatus("Check your product, quantity, contact details, location and payment method.", true);
       return;
     }
 
     const payload = {
       action: "createOrder",
-      customerName: customerName,
-      phone: phone,
+      customerName,
+      phone,
       productId: product.id,
-      productName: product.name,
-      quantity: quantity,
-      unitPrice: product.price,
-      totalPrice: product.price * quantity,
+      quantity,
       location: locationField.value,
       paymentMethod: payment.value,
-      website: form.elements.website.value
+      website: form.elements.website ? form.elements.website.value : ""
     };
 
+    // Same details => same key, so a retry can never create a duplicate.
     const fingerprint = JSON.stringify(payload);
-
-    if (
-      !pendingIdempotencyKey ||
-      pendingFingerprint !== fingerprint
-    ) {
+    if (!pendingIdempotencyKey || pendingFingerprint !== fingerprint) {
       pendingIdempotencyKey = makeKey();
       pendingFingerprint = fingerprint;
     }
-
     payload.idempotencyKey = pendingIdempotencyKey;
 
     submitting = true;
-
     submitButton.disabled = true;
     submitButton.textContent = "Saving your order…";
-
     showStatus("Sending your order securely…");
 
     try {
-
-      const result = await submitThroughIframe(payload);
-
+      const result = await jsonp(payload, 30000);
+      if (!result || !result.ok) throw new Error((result && result.error) || "The order could not be saved.");
       showSavedOrder(result.order);
-
       pendingIdempotencyKey = "";
       pendingFingerprint = "";
-
       showStatus("");
-
     } catch (error) {
-
-      showStatus(
-        `${error.message} Your retry will use the same request key to prevent duplicate orders.`,
-        true
-      );
-
+      showStatus(`${error.message} Retrying is safe: it won't create a duplicate order.`, true);
     } finally {
-
       submitting = false;
-
       submitButton.disabled = false;
-      submitButton.innerHTML =
-        'Submit order <span>↗</span>';
-
+      submitButton.innerHTML = 'Submit order <span>↗</span>';
     }
-
   });
-
 });
-

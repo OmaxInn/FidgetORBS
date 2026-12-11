@@ -76,8 +76,25 @@
         <label class="order-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="button submit-button" id="submit-button" type="submit">Submit order <span>↗</span></button>
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-      </form>
 
+        <div id="proof-field" hidden>
+  <label for="proof-file">Payment screenshot (required)</label>
+  <input type="file" id="proof-file" accept="image/*">
+  <p class="form-hint">Pay using the details above, then upload the screenshot of your payment. Your order is only placed once the screenshot is received.</p>
+</div>
+
+<p class="contact-note">
+  Questions about ordering or payment?
+  <a href="https://t.me/YOUR_TELEGRAM_USERNAME" target="_blank" rel="noopener">Message us on Telegram</a>
+</p>
+      </form>
+      
+
+
+<p class="contact-note">
+  Questions about ordering or payment?
+  <a href="https://t.me/YOUR_TELEGRAM_USERNAME" target="_blank" rel="noopener">Message us on Telegram</a>
+</p>
       <section class="success-panel" id="success-panel" hidden aria-live="polite">
         <div class="success-icon">✓</div>
         <p class="eyebrow">ORDER SAVED</p>

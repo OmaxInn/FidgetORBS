@@ -2,8 +2,8 @@
 // APPROVED_PRODUCTS in Code.gs; the backend remains authoritative for prices.
 window.PRODUCTS = [
   { id: "black", name: "black", color: "Black", price: 500, image: "Assets/FullBlack.webp", mobileImage: "Assets/mobile/FullBlack.webp", width: 896, height: 1200 },
-  { id: "black-white", name: "black & white", color: "Black & White", price: 500, image: "Assets/BalckWhite.webp", mobileImage: "Assets/mobile/BalckWhite.webp", width: 896, height: 1200 },
-  { id: "white-black", name: "White & black", color: "White & Black", price: 500, image: "Assets/WhiteBlack.webp", mobileImage: "Assets/mobile/WhiteBlack.webp", width: 896, height: 1200 },
+  { id: "black-white", name: "black & white", color: "Black & White", price: 1000, image: "Assets/BalckWhite.webp", mobileImage: "Assets/mobile/BalckWhite.webp", width: 896, height: 1200 },
+  { id: "white-black", name: "White & black", color: "White & Black", price: 1000, image: "Assets/WhiteBlack.webp", mobileImage: "Assets/mobile/WhiteBlack.webp", width: 896, height: 1200 },
   { id: "green", name: "green", color: "Green", price: 500, image: "Assets/FullGreen.webp", mobileImage: "Assets/mobile/FullGreen.webp", width: 896, height: 1200 },
   { id: "green-black", name: "green and balck", color: "Green & Black", price: 500, image: "Assets/GreenBlack.webp", mobileImage: "Assets/mobile/GreenBlack.webp", width: 896, height: 1200 },
   { id: "black-and-green", name: "Black and Green", color: "Black & Green", price: 500, image: "Assets/GreenBlack.webp", mobileImage: "Assets/mobile/GreenBlack.webp", width: 896, height: 1200 }

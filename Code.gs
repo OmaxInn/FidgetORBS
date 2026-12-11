@@ -21,8 +21,8 @@ const ALLOWED_PAYMENTS = ["Cash In Person", "Telebirr", "CBE"];
 const ALLOWED_LOCATIONS = ["SHOPIES", "AHUN", "STAIRS", "TOY STORE", "REMOTE", "OTHER"];
 const APPROVED_PRODUCTS = {
   "black": { name: "black", price: 500 },
-  "black-white": { name: "black & white", price: 500 },
-  "white-black": { name: "White & black", price: 500 },
+  "black-white": { name: "black & white", price: 1000 },
+  "white-black": { name: "White & black", price: 1000 },
   "green": { name: "green", price: 500 },
   "green-black": { name: "green and balck", price: 500 },
   "black-and-green": { name: "Black and Green", price: 500 }

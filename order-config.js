@@ -1,5 +1,5 @@
 window.FIDGET_ORDER_CONFIG = {
-  webAppUrl: "https://script.google.com/macros/s/AKfycbzjgP8M0ZQGUOSViBlaj4PysIJWUhSHpJ4_eAsGzPao3prgFh8My3BS4Pj_R7cE4ow9/exec",
+  webAppUrl: "https://script.google.com/macros/s/AKfycbzR48To0zik8OOArtIeW2HutD6p2N8P3D3eLAgkomdXxN2e5F-pZn2O62PtMmQNf-Cfmw/exec",
 
   paymentInstructions: {
     "Cash In Person": "Pay in person.",

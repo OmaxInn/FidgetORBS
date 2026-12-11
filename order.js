@@ -11,10 +11,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = document.getElementById("form-status");
   const submitButton = document.getElementById("submit-button");
   const successPanel = document.getElementById("success-panel");
+  const proofField = document.getElementById("proof-field");
+  const proofInput = document.getElementById("proof-file");
 
   let submitting = false;
   let pendingIdempotencyKey = "";
   let pendingFingerprint = "";
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const money = value => new Intl.NumberFormat("en-ET", {
     style: "currency", currency: "ETB", maximumFractionDigits: 0
@@ -116,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const cleanup = () => {
         clearTimeout(timer);
-        window[cb] = () => {};      // ignore any late response
+        window[cb] = () => {};
         script.remove();
       };
 
@@ -145,6 +149,50 @@ document.addEventListener("DOMContentLoaded", () => {
       document.head.appendChild(script);
     });
   }
+
+  // ----- Payment screenshot (Telebirr / CBE) -----
+
+  function updateProofField() {
+    const picked = form.querySelector('input[name="paymentMethod"]:checked');
+    const needs = !!picked && picked.value !== "Cash In Person";
+    if (proofField) proofField.hidden = !needs;
+    if (proofInput) proofInput.required = needs;
+  }
+  form.querySelectorAll('input[name="paymentMethod"]').forEach(r => {
+    r.addEventListener("change", updateProofField);
+  });
+  updateProofField();
+
+  async function compressImage(file) {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  }
+
+  async function submitWithProof(payload, file) {
+    const image = await compressImage(file);
+    await fetch(config.webAppUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ ...payload, image })
+    });
+    // We can't read a POST reply, so ask the server whether the order was saved.
+    for (let i = 0; i < 12; i++) {
+      await sleep(2500);
+      try {
+        const r = await jsonp({ action: "lookup", idempotencyKey: payload.idempotencyKey }, 15000);
+        if (r && r.ok) return r;
+      } catch (e) {}
+    }
+    throw new Error("We could not confirm your order yet. No order is placed until your screenshot is received.");
+  }
+
+  // ----- Success screen -----
 
   function showSavedOrder(order) {
     if (!order || !order.orderId || order.total == null) {
@@ -180,9 +228,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const customerName = form.elements.customerName.value.trim();
     const phone = form.elements.phone.value.trim();
 
+    const needsProof = !!payment && payment.value !== "Cash In Person";
+    const proofFile = proofInput && proofInput.files ? proofInput.files[0] : null;
+
     if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 20 ||
         !payment || !locationField.value || !customerName || !phone) {
       showStatus("Check your product, quantity, contact details, location and payment method.", true);
+      return;
+    }
+
+    if (needsProof && (!proofFile || !/^image\//.test(proofFile.type))) {
+      showStatus("Please upload your payment screenshot to place this order.", true);
       return;
     }
 
@@ -198,7 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // Same details => same key, so a retry can never create a duplicate.
-    const fingerprint = JSON.stringify(payload);
+    const fingerprint = JSON.stringify(payload) + (proofFile ? proofFile.name + proofFile.size : "");
     if (!pendingIdempotencyKey || pendingFingerprint !== fingerprint) {
       pendingIdempotencyKey = makeKey();
       pendingFingerprint = fingerprint;
@@ -207,11 +263,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     submitting = true;
     submitButton.disabled = true;
-    submitButton.textContent = "Saving your order…";
-    showStatus("Sending your order securely…");
+    submitButton.textContent = needsProof ? "Uploading your order…" : "Saving your order…";
+    showStatus(needsProof ? "Uploading your screenshot securely… this can take a few seconds." : "Sending your order securely…");
 
     try {
-      const result = await jsonp(payload, 30000);
+      const result = needsProof
+        ? await submitWithProof(payload, proofFile)
+        : await jsonp(payload, 30000);
       if (!result || !result.ok) throw new Error((result && result.error) || "The order could not be saved.");
       showSavedOrder(result.order);
       pendingIdempotencyKey = "";

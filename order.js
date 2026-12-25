@@ -27,6 +27,28 @@ document.addEventListener("DOMContentLoaded", () => {
     if (value) el.textContent = value;
   });
 
+  // Copy buttons for the Telebirr number and CBE account.
+  const copyValues = { "Telebirr": "943890927", "CBE": "1000780516805" };
+  Object.entries(copyValues).forEach(([method, number]) => {
+    const details = document.querySelector(`[data-payment-instructions="${method}"]`);
+    if (!details) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Copy number";
+    button.style.cssText = "display:block;margin-top:8px;padding:8px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer";
+    button.addEventListener("click", async () => {
+      details.closest("label").querySelector("input").checked = true;
+      try {
+        await navigator.clipboard.writeText(number);
+        button.textContent = "Copied ✓";
+      } catch (error) {
+        button.textContent = "Copy manually: " + number;
+      }
+      setTimeout(() => { button.textContent = "Copy number"; }, 4000);
+    });
+    details.after(button);
+  });
+
   function showStatus(message, isError = false) {
     status.className = isError ? "form-status error" : "form-status";
     status.textContent = message;

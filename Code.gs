@@ -1,3 +1,4 @@
+
 /**
  * Fidget Orbs order API.
  * Configure SPREADSHEET_ID and ADMIN_SECRET in Apps Script > Project Settings
@@ -8,6 +9,8 @@
  * Administrative operation: POST {action:"adminUpdate", ...}; never put the
  * admin secret in website JavaScript.
  */
+
+
 
 const ORDER_SHEET_NAME = "Orders";
 const ORDER_HEADERS = [
@@ -23,7 +26,7 @@ const APPROVED_PRODUCTS = {
   "black": { name: "black", price: 500 },
   "black-white": { name: "black & white", price: 1000 },
   "white-black": { name: "White & black", price: 1000 },
-  "green": { name: "green", price: 500 },
+  "green": { name: "green", price: 500, inStock: false },
   "green-black": { name: "green and balck", price: 500 },
   "black-and-green": { name: "Black and Green", price: 500 }
 };
@@ -72,7 +75,7 @@ function createOrder_(request) {
   if (!/^\+?[0-9 ().-]{7,30}$/.test(phone) || phone.replace(/\D/g, "").length < 7) {
     throw new Error("Enter a valid phone number.");
   }
-  if (!product) throw new Error("That product is not available.");
+  if (!product || product.inStock === false) throw new Error("That product is not available.");
   if (!ALLOWED_LOCATIONS.includes(location)) throw new Error("Choose a valid location.");
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
     throw new Error("Quantity must be between 1 and 20.");

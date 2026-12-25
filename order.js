@@ -85,10 +85,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function loadProducts() {
     productSelect.replaceChildren(new Option("Choose a spinner", ""));
     products.forEach(product => {
-      productSelect.add(new Option(`${product.name} — ${money(product.price)}`, product.id));
+      const soldOut = product.inStock === false;
+      const option = new Option(`${product.name} — ${soldOut ? "Out of stock" : money(product.price)}`, product.id);
+      option.disabled = soldOut;
+      productSelect.add(option);
     });
     const item = new URLSearchParams(location.search).get("item");
-    if (item && products.some(product => product.id === item)) productSelect.value = item;
+    if (item && products.some(product => product.id === item && product.inStock !== false)) productSelect.value = item;
     updateSelectedProduct();
   }
 

@@ -6,7 +6,7 @@ window.PRODUCTS = [
   { id: "white-black", name: "White & black", color: "White & Black", price: 1000, image: "Assets/WhiteBlack.webp", mobileImage: "Assets/mobile/WhiteBlack.webp", width: 896, height: 1200 },
   { id: "green", inStock: false, name: "green", color: "Green", price: 500, image: "Assets/FullGreen.webp", mobileImage: "Assets/mobile/FullGreen.webp", width: 896, height: 1200 },
   { id: "green-black", inStock: false, name: "green and balck", color: "Green & Black", price: 500, image: "Assets/GreenBlack.webp", mobileImage: "Assets/mobile/GreenBlack.webp", width: 896, height: 1200 },
-  { id: "black-and-green", inStock: false, name: "Black and Green", color: "Black & Green", price: 500, image: "Assets/GreenBlack.webp", mobileImage: "Assets/mobile/GreenBlack.webp", width: 896, height: 1200 }
+  { id: "blue", inStock: false, name: "BLUE", color: "Blue", price: 500, image: "Assets/FullBlue.webp", mobileImage: "Assets/mobile/FullBlue-mobile.webp", width: 896, height: 1200 }
 ];
 
 // The All Six image is promotional only and is not an orderable item.

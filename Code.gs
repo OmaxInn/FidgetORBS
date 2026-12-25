@@ -28,7 +28,7 @@ const APPROVED_PRODUCTS = {
   "white-black": { name: "White & black", price: 1000 },
   "green": { name: "green", price: 500, inStock: false },
   "green-black": { name: "green and balck", price: 500, inStock: false},
-  "black-and-green": { name: "Black and Green", price: 500 ,inStock: false }
+  "blue": { name: "Blue", price: 500 ,inStock: false }
 };
 
 function doGet(e) {

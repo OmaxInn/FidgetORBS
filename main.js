@@ -1,4 +1,3 @@
-
 (function () {
   const products = window.PRODUCTS || [];
 
@@ -72,9 +71,9 @@
             <span class="product-price">${price}</span>
           </div>
 
-          <a class="button" href="order.html?item=${encodeURIComponent(p.id)}">
-            Order this <span>↗</span>
-          </a>
+          ${p.inStock === false
+            ? `<button class="button" type="button" disabled style="opacity:.5;cursor:not-allowed">Out of stock</button>`
+            : `<a class="button" href="order.html?item=${encodeURIComponent(p.id)}">Order this <span>↗</span></a>`}
 
         </article>
       `;
